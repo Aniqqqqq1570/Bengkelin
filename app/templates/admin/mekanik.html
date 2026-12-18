@@ -1,0 +1,153 @@
+{% extends "base.html" %} {% block title %}Manajemen Mekanik{% endblock %} {% block content %}
+<div class="container-fluid">
+  <!-- Ringkasan -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-1">Total Mekanik</p>
+          <h3>8</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-1">Tersedia</p>
+          <h3 class="text-success">6</h3>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body">
+          <p class="text-muted mb-1">Tidak Tersedia</p>
+          <h3 class="text-secondary">2</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Daftar Mekanik -->
+  <div class="card shadow-sm border-0">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <h5 class="mb-0">Daftar Mekanik</h5>
+
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalTambahMekanik"><i class="bi bi-plus-circle"></i> Tambah Mekanik</button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead>
+            <tr>
+              <th>No.</th>
+              <th>Nama Mekanik</th>
+              <th>Nomor HP</th>
+              <th>Spesialisasi</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Budi Santoso</td>
+              <td>081234567890</td>
+              <td>Mesin</td>
+              <td>
+                <span class="badge bg-success"> Tersedia </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-warning">Edit</button>
+                <button class="btn btn-sm btn-danger">Nonaktifkan</button>
+              </td>
+            </tr>
+
+            <tr>
+              <td>2</td>
+              <td>Andi Pratama</td>
+              <td>081298765432</td>
+              <td>Kelistrikan</td>
+              <td>
+                <span class="badge bg-secondary"> Tidak Tersedia </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-warning">Edit</button>
+                <button class="btn btn-sm btn-danger">Nonaktifkan</button>
+              </td>
+            </tr>
+
+            <tr>
+              <td>3</td>
+              <td>Rizky Maulana</td>
+              <td>082112345678</td>
+              <td>Rem dan Kaki-kaki</td>
+              <td>
+                <span class="badge bg-success"> Tersedia </span>
+              </td>
+              <td>
+                <button class="btn btn-sm btn-warning">Edit</button>
+                <button class="btn btn-sm btn-danger">Nonaktifkan</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Mekanik -->
+<div class="modal fade" id="modalTambahMekanik" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Tambah Mekanik</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <form>
+          <div class="mb-3">
+            <label class="form-label">Nama Mekanik</label>
+            <input type="text" class="form-control" placeholder="Masukkan nama mekanik" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Nomor HP</label>
+            <input type="text" class="form-control" placeholder="Masukkan nomor HP" />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Spesialisasi</label>
+            <select class="form-select">
+              <option>Pilih spesialisasi</option>
+              <option>Mesin</option>
+              <option>Kelistrikan</option>
+              <option>Rem dan Kaki-kaki</option>
+              <option>Umum</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Status Ketersediaan</label>
+            <select class="form-select">
+              <option>Tersedia</option>
+              <option>Tidak Tersedia</option>
+            </select>
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+        <button type="button" class="btn btn-primary">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
