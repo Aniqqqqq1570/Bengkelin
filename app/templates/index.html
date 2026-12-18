@@ -1,0 +1,303 @@
+{% extends 'base.html' %}
+
+{% block full_title %}Bengkelin — Sistem Informasi Manajemen Bengkel{% endblock %}
+{% block body_class %}bk-body-public{% endblock %}
+{% block page_css %}{% endblock %}
+{% block page_js %}{% endblock %}
+
+{% block app_shell %}
+  {% set is_logged_in = current_user is defined and current_user.is_authenticated %}
+  {% set user_role = (current_user.role | default('', true)) | lower if is_logged_in else '' %}
+
+  {% if user_role == 'admin' %}
+    {% set dashboard_url = url_for('admin.dashboard') %}
+  {% elif user_role == 'kasir' %}
+    {% set dashboard_url = url_for('kasir.dashboard') %}
+  {% elif user_role == 'mekanik' %}
+    {% set dashboard_url = url_for('mekanik.dashboard') %}
+  {% elif user_role == 'pelanggan' %}
+    {% set dashboard_url = url_for('pelanggan.dashboard') %}
+  {% else %}
+    {% set dashboard_url = url_for('auth.login') %}
+  {% endif %}
+
+  {% set nav_mode = 'public' %}
+  {% include 'components/navbar.html' %}
+
+  <div class="container mt-3">
+    {% include 'components/flash.html' %}
+  </div>
+
+  {# ======================== HERO SECTION ======================== #}
+  <section class="bk-hero" id="beranda">
+    <div class="container">
+      <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-6">
+          <div class="bk-hero-kicker">Sistem Informasi Manajemen Bengkel</div>
+          <h1 class="bk-hero-title">
+            Pengelolaan Servis Kendaraan yang Rapi dan Terstruktur
+          </h1>
+          <p class="bk-hero-desc">
+            Catat data pelanggan dan kendaraan, atur jadwal booking servis, pantau pengerjaan mekanik, kelola stok sparepart, hingga cetak tagihan pembayaran dalam satu aplikasi.
+          </p>
+
+          <div class="d-flex flex-wrap gap-2">
+            {% if is_logged_in %}
+              <a href="{{ dashboard_url }}" class="btn btn-bk-primary btn-lg">
+                <span>Buka Dashboard</span>
+              </a>
+              {% if user_role == 'pelanggan' %}
+                <a href="{{ url_for('pelanggan.booking') }}" class="btn btn-bk-outline btn-lg">
+                  <span>Booking Servis</span>
+                </a>
+              {% endif %}
+            {% else %}
+              <a href="{{ url_for('auth.register') }}" class="btn btn-bk-primary btn-lg">
+                <span>Daftar &amp; Booking Servis</span>
+              </a>
+              <a href="{{ url_for('auth.login') }}" class="btn btn-bk-outline btn-lg">
+                <span>Masuk Sistem</span>
+              </a>
+            {% endif %}
+          </div>
+
+          <div class="bk-hero-meta">
+            <div><strong>4 Peran</strong> &mdash; Admin, Kasir, Mekanik, Pelanggan</div>
+            <div><strong>Terintegrasi</strong> &mdash; Antrean, Sparepart &amp; Kasir</div>
+          </div>
+        </div>
+
+        <div class="col-lg-6">
+          <div class="bk-preview-panel" aria-label="Ringkasan antrean servis bengkel">
+            <div class="bk-preview-panel-header">
+              <div>
+                <div class="fw-semibold small text-dark">Ringkasan Antrean Servis</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Contoh tampilan daftar pengerjaan bengkel</div>
+              </div>
+              <span class="bk-badge bk-badge-neutral">Hari Ini</span>
+            </div>
+
+            <div>
+              <div class="bk-preview-list-item">
+                <div>
+                  <span class="bk-plate me-2">B 1428 KJL</span>
+                  <span class="small fw-medium text-dark">Ganti Oli &amp; Tune Up</span>
+                  <div class="text-muted mt-1" style="font-size: 0.78rem;">Honda Vario 160 &middot; Mekanik: Budi</div>
+                </div>
+                <span class="bk-badge bk-badge-dikerjakan">Dikerjakan</span>
+              </div>
+
+              <div class="bk-preview-list-item">
+                <div>
+                  <span class="bk-plate me-2">D 4092 VRS</span>
+                  <span class="small fw-medium text-dark">Servis Rem &amp; Kaki-kaki</span>
+                  <div class="text-muted mt-1" style="font-size: 0.78rem;">Toyota Avanza &middot; Tagihan lunas</div>
+                </div>
+                <span class="bk-badge bk-badge-selesai">Selesai</span>
+              </div>
+
+              <div class="bk-preview-list-item">
+                <div>
+                  <span class="bk-plate me-2">L 8821 MNB</span>
+                  <span class="small fw-medium text-dark">Pengecekan Kelistrikan</span>
+                  <div class="text-muted mt-1" style="font-size: 0.78rem;">Yamaha NMAX &middot; Jadwal 13.00 WIB</div>
+                </div>
+                <span class="bk-badge bk-badge-menunggu">Menunggu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ======================== LAYANAN BENGKEL ======================== #}
+  <section class="bk-section bk-section-alt" id="layanan">
+    <div class="container">
+      <div class="mb-4">
+        <h2 class="bk-section-heading">Layanan Perawatan Kendaraan</h2>
+        <p class="bk-section-lead mb-0">
+          Jenis layanan servis yang dikelola langsung pada sistem beserta estimasi waktu pengerjaan.
+        </p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-clean-box-icon"><i class="bi bi-droplet"></i></div>
+            <h5 class="fs-6 fw-semibold mb-1">Ganti Oli &amp; Filter</h5>
+            <p class="text-muted small mb-2">
+              Penggantian oli mesin berkala dan pengecekan filter oli agar performa mesin tetap terjaga.
+            </p>
+            <div class="small text-secondary fw-medium">Estimasi 30–45 menit</div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-clean-box-icon"><i class="bi bi-speedometer2"></i></div>
+            <h5 class="fs-6 fw-semibold mb-1">Tune Up Mesin</h5>
+            <p class="text-muted small mb-2">
+              Penyetelan pembakaran, pembersihan ruang bakar atau injektor, serta pemeriksaan busi.
+            </p>
+            <div class="small text-secondary fw-medium">Estimasi 60–90 menit</div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-clean-box-icon"><i class="bi bi-disc"></i></div>
+            <h5 class="fs-6 fw-semibold mb-1">Servis Rem &amp; Suspensi</h5>
+            <p class="text-muted small mb-2">
+              Pemeriksaan kampas rem, minyak rem, dan penyetelan kaki-kaki untuk keamanan berkendara.
+            </p>
+            <div class="small text-secondary fw-medium">Estimasi 45–75 menit</div>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-clean-box-icon"><i class="bi bi-battery-charging"></i></div>
+            <h5 class="fs-6 fw-semibold mb-1">Kelistrikan &amp; Aki</h5>
+            <p class="text-muted small mb-2">
+              Pengecekan tegangan aki, pengisian daya, lampu, dan sistem kelistrikan kendaraan.
+            </p>
+            <div class="small text-secondary fw-medium">Estimasi 30–60 menit</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ======================== ALUR SERVIS ======================== #}
+  <section class="bk-section" id="alur">
+    <div class="container">
+      <div class="mb-4">
+        <h2 class="bk-section-heading">Alur Pengerjaan Servis</h2>
+        <p class="bk-section-lead mb-0">
+          Proses operasional bengkel dari pendaftaran booking hingga pembayaran selesai.
+        </p>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-step-num">01</div>
+            <h5 class="fs-6 fw-semibold mb-1">Booking Pelanggan</h5>
+            <p class="text-muted small mb-0">
+              Pelanggan mendaftarkan kendaraan lalu memilih jadwal dan layanan servis yang dibutuhkan.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-step-num">02</div>
+            <h5 class="fs-6 fw-semibold mb-1">Penerimaan Kasir</h5>
+            <p class="text-muted small mb-0">
+              Kasir memverifikasi pesanan masuk dan menugaskan mekanik untuk menangani kendaraan.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-step-num">03</div>
+            <h5 class="fs-6 fw-semibold mb-1">Pengerjaan Mekanik</h5>
+            <p class="text-muted small mb-0">
+              Mekanik mencatat hasil pemeriksaan, penggunaan sparepart, dan memperbarui status servis.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+          <div class="bk-clean-box">
+            <div class="bk-step-num">04</div>
+            <h5 class="fs-6 fw-semibold mb-1">Tagihan &amp; Pembayaran</h5>
+            <p class="text-muted small mb-0">
+              Kasir menghitung total biaya jasa dan sparepart, mencatat pembayaran tunai/transfer, dan mencetak bukti bayar.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ======================== HAK AKSES PENGGUNA ======================== #}
+  <section class="bk-section bk-section-alt" id="peran">
+    <div class="container">
+      <div class="mb-4">
+        <h2 class="bk-section-heading">Pembagian Hak Akses Sistem</h2>
+        <p class="bk-section-lead mb-0">
+          Setiap peran mendapatkan menu dan halaman kerja sesuai tanggung jawab masing-masing.
+        </p>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-3">
+          <div class="bk-clean-box">
+            <span class="bk-badge bk-badge-primary mb-2">Admin</span>
+            <h5 class="fs-6 fw-semibold mb-1">Pengelola Bengkel</h5>
+            <p class="text-muted small mb-0">
+              Mengelola pengguna, mekanik, layanan, stok sparepart, memantau servis, dan melihat laporan pendapatan.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="bk-clean-box">
+            <span class="bk-badge bk-badge-neutral mb-2">Kasir</span>
+            <h5 class="fs-6 fw-semibold mb-1">Front Desk &amp; Kasir</h5>
+            <p class="text-muted small mb-0">
+              Mengelola data pelanggan dan kendaraan, antrean pesanan servis, transaksi, serta pembayaran.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="bk-clean-box">
+            <span class="bk-badge bk-badge-info mb-2">Mekanik</span>
+            <h5 class="fs-6 fw-semibold mb-1">Teknisi Lapangan</h5>
+            <p class="text-muted small mb-0">
+              Melihat tugas servis aktif, mencatat hasil pemeriksaan, input sparepart, dan riwayat kerja.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+          <div class="bk-clean-box">
+            <span class="bk-badge bk-badge-success mb-2">Pelanggan</span>
+            <h5 class="fs-6 fw-semibold mb-1">Pemilik Kendaraan</h5>
+            <p class="text-muted small mb-0">
+              Mengelola kendaraan pribadi, melakukan booking servis, memantau status, dan melihat riwayat servis.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bk-cta-strip">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-8">
+            <h4 class="fs-5 fw-semibold mb-1">Mulai Gunakan Bengkelin</h4>
+            <p class="text-muted small mb-0">
+              Silakan masuk menggunakan akun staf atau buat akun pelanggan untuk melakukan booking servis.
+            </p>
+          </div>
+          <div class="col-lg-4 text-lg-end">
+            {% if is_logged_in %}
+              <a href="{{ dashboard_url }}" class="btn btn-bk-primary px-4">Buka Dashboard</a>
+            {% else %}
+              <div class="d-flex flex-wrap justify-content-lg-end gap-2">
+                <a href="{{ url_for('auth.login') }}" class="btn btn-bk-outline px-3">Masuk</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-bk-primary px-3">Daftar Pelanggan</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {% set footer_mode = 'public' %}
+  {% include 'components/footer.html' %}
+{% endblock %}

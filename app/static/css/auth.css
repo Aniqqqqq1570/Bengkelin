@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Bengkelin — Clean Minimal Authentication Pages
+   ========================================================================== */
+
+.bk-body-auth {
+  min-height: 100vh;
+  background-color: var(--bk-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.bk-auth-wrapper {
+  width: 100%;
+  max-width: 440px;
+}
+
+.bk-auth-wrapper-sm {
+  max-width: 440px;
+}
+
+.bk-auth-card {
+  background: var(--bk-surface);
+  border-radius: var(--bk-radius-lg);
+  border: 1px solid var(--bk-border);
+  box-shadow: var(--bk-shadow-sm);
+  overflow: hidden;
+}
+
+.bk-auth-form-panel {
+  padding: 2rem 1.75rem;
+  background-color: var(--bk-surface);
+}
+
+@media (max-width: 575.98px) {
+  .bk-auth-form-panel {
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+.bk-auth-heading {
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.bk-auth-subheading {
+  color: var(--bk-text-muted);
+  font-size: 0.875rem;
+  margin-bottom: 1.4rem;
+}
+
+.bk-password-field {
+  position: relative;
+}
+
+.bk-password-field .form-control {
+  padding-right: 2.65rem;
+}
+
+.bk-password-toggle {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--bk-text-muted);
+  padding: 0.25rem 0.4rem;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.bk-password-toggle:hover {
+  color: var(--bk-text);
+  background-color: var(--bk-surface-alt);
+}
+
+.bk-password-strength {
+  margin-top: 0.45rem;
+}
+
+.bk-password-strength-bar {
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--bk-border);
+  overflow: hidden;
+}
+
+.bk-password-strength-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.bk-password-strength-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 0.25rem;
+  color: var(--bk-text-muted);
+}
+
+.bk-auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--bk-text-muted);
+  font-size: 0.78rem;
+  margin: 1.25rem 0;
+}
+
+.bk-auth-divider::before,
+.bk-auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--bk-border);
+}

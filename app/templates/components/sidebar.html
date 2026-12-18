@@ -1,0 +1,190 @@
+{#
+  Sidebar Navigasi Bengkelin berbasis peran (Admin, Kasir, Mekanik, Pelanggan).
+  Endpoint blueprint yang diharapkan tersedia pada modul routes:
+  - auth: auth.login, auth.register, auth.logout, auth.ubah_password
+  - admin: admin.dashboard, admin.pengguna, admin.pelanggan, admin.mekanik, admin.layanan, admin.sparepart, admin.servis, admin.laporan
+  - kasir: kasir.dashboard, kasir.pelanggan, kasir.kendaraan, kasir.servis, kasir.transaksi, kasir.pembayaran
+  - mekanik: mekanik.dashboard, mekanik.tugas_servis, mekanik.riwayat
+  - pelanggan: pelanggan.dashboard, pelanggan.kendaraan, pelanggan.booking, pelanggan.riwayat_servis, pelanggan.profil
+#}
+{% set is_logged_in = current_user is defined and current_user.is_authenticated %}
+{% set user_role = (current_user.role | default('', true)) | lower if is_logged_in else '' %}
+{% set user_name = (current_user.nama or current_user.nama_lengkap or current_user.username or current_user.email or 'Pengguna') if is_logged_in else 'Tamu' %}
+{% set ep = request.endpoint | default('', true) %}
+
+<aside class="bk-sidebar" id="bkSidebar" aria-label="Navigasi Dashboard">
+  <div class="bk-sidebar-header">
+    <a href="/" class="bk-brand">
+      <span class="bk-brand-compact" aria-hidden="true">B</span>
+      <span class="bk-brand-text">
+        <span class="bk-brand-title">Bengkelin</span>
+        <span class="bk-brand-sub">Manajemen Bengkel</span>
+      </span>
+    </a>
+
+    <button type="button" class="bk-sidebar-close d-lg-none" id="bkSidebarClose" aria-label="Tutup menu">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <div class="bk-sidebar-user">
+    <div class="bk-avatar-circle" aria-hidden="true">
+      {{ user_name[:2] | upper }}
+    </div>
+    <div class="bk-sidebar-user-info">
+      <div class="bk-sidebar-user-name">{{ user_name }}</div>
+      <div class="bk-sidebar-role-pill">
+        {{ user_role | capitalize if user_role else 'Pengunjung' }}
+      </div>
+    </div>
+  </div>
+
+  <nav class="bk-sidebar-nav">
+    {% if user_role == 'admin' %}
+      <div class="bk-sidebar-section">Utama</div>
+      <a href="{{ url_for('admin.dashboard') }}" class="bk-sidebar-link {% if ep == 'admin.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid"></i>
+        <span class="bk-sidebar-label">Dashboard</span>
+      </a>
+
+      <div class="bk-sidebar-section">Master Data</div>
+      <a href="{{ url_for('admin.pengguna') }}" class="bk-sidebar-link {% if ep == 'admin.pengguna' %}active{% endif %}">
+        <i class="bi bi-person-badge"></i>
+        <span class="bk-sidebar-label">Pengguna</span>
+      </a>
+      <a href="{{ url_for('admin.pelanggan') }}" class="bk-sidebar-link {% if ep == 'admin.pelanggan' %}active{% endif %}">
+        <i class="bi bi-people"></i>
+        <span class="bk-sidebar-label">Pelanggan</span>
+      </a>
+      <a href="{{ url_for('admin.mekanik') }}" class="bk-sidebar-link {% if ep == 'admin.mekanik' %}active{% endif %}">
+        <i class="bi bi-wrench"></i>
+        <span class="bk-sidebar-label">Mekanik</span>
+      </a>
+      <a href="{{ url_for('admin.layanan') }}" class="bk-sidebar-link {% if ep == 'admin.layanan' %}active{% endif %}">
+        <i class="bi bi-card-checklist"></i>
+        <span class="bk-sidebar-label">Layanan Servis</span>
+      </a>
+      <a href="{{ url_for('admin.sparepart') }}" class="bk-sidebar-link {% if ep == 'admin.sparepart' %}active{% endif %}">
+        <i class="bi bi-box-seam"></i>
+        <span class="bk-sidebar-label">Sparepart</span>
+      </a>
+
+      <div class="bk-sidebar-section">Operasional</div>
+      <a href="{{ url_for('admin.servis') }}" class="bk-sidebar-link {% if ep == 'admin.servis' %}active{% endif %}">
+        <i class="bi bi-clipboard2-pulse"></i>
+        <span class="bk-sidebar-label">Data Servis</span>
+      </a>
+      <a href="{{ url_for('admin.laporan') }}" class="bk-sidebar-link {% if ep == 'admin.laporan' %}active{% endif %}">
+        <i class="bi bi-bar-chart"></i>
+        <span class="bk-sidebar-label">Laporan</span>
+      </a>
+
+    {% elif user_role == 'kasir' %}
+      <div class="bk-sidebar-section">Utama</div>
+      <a href="{{ url_for('kasir.dashboard') }}" class="bk-sidebar-link {% if ep == 'kasir.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid"></i>
+        <span class="bk-sidebar-label">Dashboard</span>
+      </a>
+
+      <div class="bk-sidebar-section">Pelanggan &amp; Servis</div>
+      <a href="{{ url_for('kasir.pelanggan') }}" class="bk-sidebar-link {% if ep == 'kasir.pelanggan' %}active{% endif %}">
+        <i class="bi bi-people"></i>
+        <span class="bk-sidebar-label">Pelanggan</span>
+      </a>
+      <a href="{{ url_for('kasir.kendaraan') }}" class="bk-sidebar-link {% if ep == 'kasir.kendaraan' %}active{% endif %}">
+        <i class="bi bi-car-front"></i>
+        <span class="bk-sidebar-label">Kendaraan</span>
+      </a>
+      <a href="{{ url_for('kasir.servis') }}" class="bk-sidebar-link {% if ep in ['kasir.servis', 'kasir.detail_servis'] %}active{% endif %}">
+        <i class="bi bi-clipboard2-check"></i>
+        <span class="bk-sidebar-label">Pesanan Servis</span>
+      </a>
+
+      <div class="bk-sidebar-section">Kasir</div>
+      <a href="{{ url_for('kasir.transaksi') }}" class="bk-sidebar-link {% if ep == 'kasir.transaksi' %}active{% endif %}">
+        <i class="bi bi-receipt"></i>
+        <span class="bk-sidebar-label">Transaksi</span>
+      </a>
+      <a href="{{ url_for('kasir.pembayaran') }}" class="bk-sidebar-link {% if ep == 'kasir.pembayaran' %}active{% endif %}">
+        <i class="bi bi-cash-coin"></i>
+        <span class="bk-sidebar-label">Pembayaran</span>
+      </a>
+
+    {% elif user_role == 'mekanik' %}
+      <div class="bk-sidebar-section">Utama</div>
+      <a href="{{ url_for('mekanik.dashboard') }}" class="bk-sidebar-link {% if ep == 'mekanik.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid"></i>
+        <span class="bk-sidebar-label">Dashboard</span>
+      </a>
+
+      <div class="bk-sidebar-section">Pengerjaan</div>
+      <a href="{{ url_for('mekanik.tugas_servis') }}" class="bk-sidebar-link {% if ep in ['mekanik.tugas_servis', 'mekanik.detail_servis'] %}active{% endif %}">
+        <i class="bi bi-tools"></i>
+        <span class="bk-sidebar-label">Tugas Servis</span>
+      </a>
+      <a href="{{ url_for('mekanik.riwayat') }}" class="bk-sidebar-link {% if ep == 'mekanik.riwayat' %}active{% endif %}">
+        <i class="bi bi-clock-history"></i>
+        <span class="bk-sidebar-label">Riwayat Pekerjaan</span>
+      </a>
+
+    {% elif user_role == 'pelanggan' %}
+      <div class="bk-sidebar-section">Utama</div>
+      <a href="{{ url_for('pelanggan.dashboard') }}" class="bk-sidebar-link {% if ep == 'pelanggan.dashboard' %}active{% endif %}">
+        <i class="bi bi-grid"></i>
+        <span class="bk-sidebar-label">Dashboard</span>
+      </a>
+
+      <div class="bk-sidebar-section">Servis &amp; Kendaraan</div>
+      <a href="{{ url_for('pelanggan.kendaraan') }}" class="bk-sidebar-link {% if ep == 'pelanggan.kendaraan' %}active{% endif %}">
+        <i class="bi bi-car-front"></i>
+        <span class="bk-sidebar-label">Kendaraan Saya</span>
+      </a>
+      <a href="{{ url_for('pelanggan.booking') }}" class="bk-sidebar-link {% if ep == 'pelanggan.booking' %}active{% endif %}">
+        <i class="bi bi-calendar2-plus"></i>
+        <span class="bk-sidebar-label">Booking Servis</span>
+      </a>
+      <a href="{{ url_for('pelanggan.riwayat_servis') }}" class="bk-sidebar-link {% if ep in ['pelanggan.riwayat_servis', 'pelanggan.detail_servis'] %}active{% endif %}">
+        <i class="bi bi-journal-text"></i>
+        <span class="bk-sidebar-label">Riwayat Servis</span>
+      </a>
+
+      <div class="bk-sidebar-section">Akun</div>
+      <a href="{{ url_for('pelanggan.profil') }}" class="bk-sidebar-link {% if ep == 'pelanggan.profil' %}active{% endif %}">
+        <i class="bi bi-person"></i>
+        <span class="bk-sidebar-label">Profil Saya</span>
+      </a>
+
+    {% else %}
+      <div class="bk-sidebar-section">Navigasi</div>
+      <a href="/" class="bk-sidebar-link">
+        <i class="bi bi-house"></i>
+        <span class="bk-sidebar-label">Beranda</span>
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="bk-sidebar-link {% if ep == 'auth.login' %}active{% endif %}">
+        <i class="bi bi-box-arrow-in-right"></i>
+        <span class="bk-sidebar-label">Masuk</span>
+      </a>
+      <a href="{{ url_for('auth.register') }}" class="bk-sidebar-link {% if ep == 'auth.register' %}active{% endif %}">
+        <i class="bi bi-person-plus"></i>
+        <span class="bk-sidebar-label">Daftar Akun</span>
+      </a>
+    {% endif %}
+  </nav>
+
+  {% if is_logged_in %}
+  <div class="bk-sidebar-footer">
+    <a href="{{ url_for('auth.ubah_password') }}" class="bk-sidebar-link {% if ep == 'auth.ubah_password' %}active{% endif %}">
+      <i class="bi bi-key"></i>
+      <span class="bk-sidebar-label">Ubah Password</span>
+    </a>
+    <a href="{{ url_for('auth.logout') }}"
+       class="bk-sidebar-link bk-sidebar-link-danger"
+       data-confirm="Apakah Anda yakin ingin keluar dari sistem Bengkelin?"
+       data-confirm-title="Konfirmasi Keluar"
+       data-confirm-label="Ya, Keluar">
+      <i class="bi bi-box-arrow-left"></i>
+      <span class="bk-sidebar-label">Keluar</span>
+    </a>
+  </div>
+  {% endif %}
+</aside>
