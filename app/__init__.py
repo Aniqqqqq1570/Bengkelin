@@ -12,12 +12,13 @@ def create_app():
     migrate.init_app(app, db)
     login_manager.init_app(app)
 
-    # Import model agar terdaftar di SQLAlchemy
+    # Import model
     from app import models
 
-    # Registrasi routes
+    # Import routes
     from app.routes.auth import auth_bp
 
+    # Registrasi Blueprint
     app.register_blueprint(auth_bp)
 
     return app

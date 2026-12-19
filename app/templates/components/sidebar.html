@@ -164,10 +164,6 @@
         <i class="bi bi-box-arrow-in-right"></i>
         <span class="bk-sidebar-label">Masuk</span>
       </a>
-      <a href="{{ url_for('auth.register') }}" class="bk-sidebar-link {% if ep == 'auth.register' %}active{% endif %}">
-        <i class="bi bi-person-plus"></i>
-        <span class="bk-sidebar-label">Daftar Akun</span>
-      </a>
     {% endif %}
   </nav>
 
@@ -177,14 +173,16 @@
       <i class="bi bi-key"></i>
       <span class="bk-sidebar-label">Ubah Password</span>
     </a>
-    <a href="{{ url_for('auth.logout') }}"
-       class="bk-sidebar-link bk-sidebar-link-danger"
-       data-confirm="Apakah Anda yakin ingin keluar dari sistem Bengkelin?"
-       data-confirm-title="Konfirmasi Keluar"
-       data-confirm-label="Ya, Keluar">
-      <i class="bi bi-box-arrow-left"></i>
-      <span class="bk-sidebar-label">Keluar</span>
-    </a>
+    <form method="POST" action="{{ url_for('auth.logout') }}">
+      <button type="submit"
+          class="bk-sidebar-link bk-sidebar-link-danger"
+          data-confirm="Apakah Anda yakin ingin keluar dari sistem Bengkelin?"
+          data-confirm-title="Konfirmasi Keluar"
+          data-confirm-label="Ya, Keluar">
+        <i class="bi bi-box-arrow-left"></i>
+        <span class="bk-sidebar-label">Keluar</span>
+      </button>
+    </form>
   </div>
   {% endif %}
 </aside>

@@ -1,9 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from flask_login import UserMixin
 from sqlalchemy import CheckConstraint
 
-from app.extensions import db
+from app.extensions import db, login_manager
 
 
 class User(UserMixin, db.Model):
@@ -43,7 +43,7 @@ class User(UserMixin, db.Model):
     created_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
-        default=datetime.now
+        default=lambda: datetime.now(timezone.utc)
     )
 
     def get_id(self):
@@ -51,3 +51,10 @@ class User(UserMixin, db.Model):
 
     def __repr__(self):
         return f"<User {self.email}>"
+
+@login_manager.user_loader
+def load_user(user_id):
+    try:
+        return db.session.get(User, int(user_id))
+    except (TypeError, ValueError):
+        return None
