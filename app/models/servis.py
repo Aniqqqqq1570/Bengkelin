@@ -77,6 +77,16 @@ class Servis(db.Model):
 
     catatan = db.Column(db.Text, nullable=True)
 
+    hasil_pengerjaan = db.Column(
+        db.Text,
+        nullable=True
+    )
+
+    hasil_pengerjaan = db.Column(
+        db.Text,
+        nullable=True
+    )
+
     booking = db.relationship("Booking")
     pelanggan = db.relationship("Pelanggan")
     kendaraan = db.relationship("Kendaraan")
