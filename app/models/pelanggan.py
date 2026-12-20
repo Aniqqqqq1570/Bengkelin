@@ -1,3 +1,4 @@
+
 from datetime import datetime
 
 from app.extensions import db
@@ -32,6 +33,11 @@ class Pelanggan(db.Model):
     alamat = db.Column(
         db.Text,
         nullable=False
+    )
+
+    foto_profil = db.Column(
+        db.String(255),
+        nullable=True
     )
 
     created_at = db.Column(

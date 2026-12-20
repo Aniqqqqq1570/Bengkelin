@@ -1,0 +1,270 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Detail Servis — Bengkelin{% endblock %}
+{% block title %}Detail Servis{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('pelanggan.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPelanggan"
+                aria-controls="navbarPelanggan"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPelanggan">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.kendaraan') }}">
+                        Kendaraan Saya
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.booking') }}">
+                        Booking Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('pelanggan.riwayat_servis') }}">
+                        Riwayat Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.profil') }}">
+                        Profil Saya
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <p class="text-secondary small mb-1">Riwayat Servis</p>
+                <h1>Detail Servis</h1>
+                <p class="text-secondary mb-0">
+                    Informasi lengkap pengerjaan servis kendaraan Anda.
+                </p>
+            </div>
+
+            <a href="{{ url_for('pelanggan.riwayat_servis') }}"
+               class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>
+                Kembali
+            </a>
+        </section>
+
+        <div class="row g-4">
+
+            <!-- INFORMASI SERVIS DAN KENDARAAN -->
+            <div class="col-lg-8">
+
+                <section class="bk-pelanggan-panel mb-4">
+                    <div class="bk-pelanggan-panel-heading">
+                        <div>
+                            <h2>Informasi Servis</h2>
+                            <p>Detail proses pengerjaan servis kendaraan.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 p-md-4">
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">ID Servis</small>
+                                <span class="fw-semibold">#{{ servis.id_servis }}</span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Status Servis</small>
+
+                                {% if servis.status_servis == 'Selesai' %}
+                                    <span class="badge bg-success">{{ servis.status_servis }}</span>
+                                {% elif servis.status_servis == 'Dibatalkan' %}
+                                    <span class="badge bg-danger">{{ servis.status_servis }}</span>
+                                {% elif servis.status_servis == 'Sedang Dikerjakan' %}
+                                    <span class="badge bg-primary">{{ servis.status_servis }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ servis.status_servis }}</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Tanggal Masuk</small>
+                                <span>
+                                    {{ servis.tanggal_masuk.strftime('%d-%m-%Y') if servis.tanggal_masuk else '-' }}
+                                </span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Tanggal Selesai</small>
+                                <span>
+                                    {% if servis.tanggal_selesai %}
+                                        {{ servis.tanggal_selesai.strftime('%d-%m-%Y') }}
+                                    {% else %}
+                                        Belum selesai
+                                    {% endif %}
+                                </span>
+                            </div>
+
+                            <div class="col-12">
+                                <small class="text-secondary d-block mb-1">Keluhan</small>
+                                <p class="mb-0">{{ servis.keluhan or '-' }}</p>
+                            </div>
+
+                            <div class="col-12">
+                                <small class="text-secondary d-block mb-1">Kondisi Kendaraan</small>
+                                <p class="mb-0">{{ servis.kondisi_kendaraan or '-' }}</p>
+                            </div>
+
+                            <div class="col-12">
+                                <small class="text-secondary d-block mb-1">Hasil Pengerjaan</small>
+                                <p class="mb-0">
+                                    {{ servis.hasil_pengerjaan or 'Belum ada hasil pengerjaan.' }}
+                                </p>
+                            </div>
+
+                            <div class="col-12">
+                                <small class="text-secondary d-block mb-1">Catatan</small>
+                                <p class="mb-0">{{ servis.catatan or '-' }}</p>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+                <section class="bk-pelanggan-panel">
+                    <div class="bk-pelanggan-panel-heading">
+                        <div>
+                            <h2>Informasi Kendaraan</h2>
+                            <p>Data kendaraan yang sedang atau telah diservis.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 p-md-4">
+                        <div class="row g-4">
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Nomor Polisi</small>
+                                <span class="fw-semibold">
+                                    {{ servis.kendaraan.nomor_polisi }}
+                                </span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Merk</small>
+                                <span>{{ servis.kendaraan.merk }}</span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Tipe</small>
+                                <span>{{ servis.kendaraan.tipe }}</span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Tahun</small>
+                                <span>{{ servis.kendaraan.tahun or '-' }}</span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <small class="text-secondary d-block mb-1">Warna</small>
+                                <span>{{ servis.kendaraan.warna or '-' }}</span>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- INFORMASI TAMBAHAN -->
+            <div class="col-lg-4">
+
+                <section class="bk-pelanggan-panel mb-4">
+                    <div class="bk-pelanggan-panel-heading">
+                        <div>
+                            <h2>Informasi Mekanik</h2>
+                        </div>
+                    </div>
+
+                    <div class="p-3 p-md-4">
+                        {% if servis.mekanik %}
+                            <h3 class="h6 fw-semibold mb-1">
+                                {{ servis.mekanik.nama_mekanik }}
+                            </h3>
+
+                            <p class="text-secondary small mb-0">
+                                {{ servis.mekanik.spesialisasi or 'Tidak ada spesialisasi' }}
+                            </p>
+                        {% else %}
+                            <p class="text-secondary mb-0">
+                                Mekanik belum ditentukan.
+                            </p>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="bk-pelanggan-panel">
+                    <div class="bk-pelanggan-panel-heading">
+                        <div>
+                            <h2>Estimasi Biaya</h2>
+                        </div>
+                    </div>
+
+                    <div class="p-3 p-md-4">
+                        <small class="text-secondary d-block mb-2">
+                            Total estimasi biaya servis
+                        </small>
+
+                        <h3 class="h4 fw-bold text-primary mb-2">
+                            Rp {{ "{:,.0f}".format(servis.estimasi_biaya or 0).replace(",", ".") }}
+                        </h3>
+
+                        <p class="text-secondary small mb-0">
+                            Biaya tersebut merupakan estimasi berdasarkan data servis.
+                        </p>
+                    </div>
+                </section>
+
+            </div>
+
+        </div>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}

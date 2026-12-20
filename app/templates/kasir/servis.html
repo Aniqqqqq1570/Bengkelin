@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h2>Daftar Pesanan Servis</h2>
+
+    <p class="text-muted">
+        Menampilkan seluruh data pesanan servis bengkel.
+    </p>
+
+    <div class="card shadow-sm mt-3">
+
+        <div class="card-header fw-bold">
+            Data Pesanan Servis
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>No</th>
+                            <th>ID Servis</th>
+                            <th>Pelanggan</th>
+                            <th>Kendaraan</th>
+                            <th>Tanggal Masuk</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in data_servis %}
+
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>{{ item.id_servis }}</td>
+
+                            <td>
+                                <strong>
+                                    {{ item.nama_pelanggan }}
+                                </strong>
+                                <br>
+                                <small>{{ item.no_hp }}</small>
+                            </td>
+
+                            <td>
+                                {{ item.merk }} {{ item.tipe }}
+                                <br>
+                                <small>{{ item.nomor_polisi }}</small>
+                            </td>
+
+                            <td>
+                                {{ item.tanggal_masuk.strftime('%d-%m-%Y %H:%M') if item.tanggal_masuk else '-' }}
+                            </td>
+
+                            <td>
+                                {{ item.status_servis }}
+                            </td>
+
+                            <td>
+                                <a
+                                    href="{{ url_for('kasir.detail_servis', id_servis=item.id_servis) }}"
+                                    class="btn btn-primary btn-sm"
+                                >
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center">
+                                Belum ada data pesanan servis.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

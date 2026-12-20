@@ -1,0 +1,320 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Kendaraan Saya — Bengkelin{% endblock %}
+{% block title %}Kendaraan Saya{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('pelanggan.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPelanggan"
+                aria-controls="navbarPelanggan"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPelanggan">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('pelanggan.kendaraan') }}">
+                        Kendaraan Saya
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.booking') }}">
+                        Booking Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.riwayat_servis') }}">
+                        Riwayat Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.profil') }}">
+                        Profil Saya
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Data Kendaraan</p>
+                <h1>Kendaraan Saya</h1>
+                <p class="text-secondary mb-0">
+                    Kelola data kendaraan yang Anda miliki.
+                </p>
+            </div>
+
+            <button type="button" class="btn btn-primary px-4"
+                    data-bs-toggle="modal" data-bs-target="#modalTambah">
+                Tambah Kendaraan
+            </button>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Daftar Kendaraan</h2>
+                    <p>Informasi kendaraan yang terdaftar pada akun Anda.</p>
+                </div>
+                <span>{{ kendaraan|length }} kendaraan</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nomor Polisi</th>
+                            <th>Merk</th>
+                            <th>Tipe</th>
+                            <th>Tahun</th>
+                            <th>Warna</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in kendaraan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="fw-semibold">{{ item.nomor_polisi }}</td>
+                            <td>{{ item.merk }}</td>
+                            <td>{{ item.tipe }}</td>
+                            <td>{{ item.tahun or '-' }}</td>
+                            <td>{{ item.warna or '-' }}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <button type="button"
+                                            class="btn btn-sm btn-outline-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalUbah{{ item.id_kendaraan }}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+
+                                    <form method="POST"
+                                          action="{{ url_for('pelanggan.hapus_kendaraan', id_kendaraan=item.id_kendaraan) }}"
+                                          onsubmit="return confirm('Yakin ingin menghapus kendaraan ini?')">
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-secondary py-4">
+                                Belum ada kendaraan yang terdaftar.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+<!-- MODAL TAMBAH KENDARAAN -->
+<div class="modal fade" id="modalTambah" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form method="POST" action="{{ url_for('pelanggan.tambah_kendaraan') }}">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah Kendaraan</h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Polisi</label>
+                        <input type="text" name="nomor_polisi"
+                               class="form-control"
+                               placeholder="Contoh: AB 1234 CD" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Merk</label>
+                        <input type="text" name="merk"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tipe Kendaraan</label>
+                        <input type="text" name="tipe"
+                               class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tahun</label>
+                        <input type="number" name="tahun"
+                               class="form-control"
+                               min="1900" max="2100">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Warna</label>
+                        <input type="text" name="warna"
+                               class="form-control">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Rangka</label>
+                        <input type="text" name="nomor_rangka"
+                               class="form-control">
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Nomor Mesin</label>
+                        <input type="text" name="nomor_mesin"
+                               class="form-control">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Simpan Kendaraan
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL UBAH KENDARAAN -->
+{% for item in kendaraan %}
+<div class="modal fade" id="modalUbah{{ item.id_kendaraan }}"
+     tabindex="-1" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <form method="POST"
+                  action="{{ url_for('pelanggan.ubah_kendaraan', id_kendaraan=item.id_kendaraan) }}">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Ubah Kendaraan</h5>
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Polisi</label>
+                        <input type="text" name="nomor_polisi"
+                               class="form-control"
+                               value="{{ item.nomor_polisi }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Merk</label>
+                        <input type="text" name="merk"
+                               class="form-control"
+                               value="{{ item.merk }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tipe Kendaraan</label>
+                        <input type="text" name="tipe"
+                               class="form-control"
+                               value="{{ item.tipe }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Tahun</label>
+                        <input type="number" name="tahun"
+                               class="form-control"
+                               value="{{ item.tahun or '' }}"
+                               min="1900" max="2100">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Warna</label>
+                        <input type="text" name="warna"
+                               class="form-control"
+                               value="{{ item.warna or '' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nomor Rangka</label>
+                        <input type="text" name="nomor_rangka"
+                               class="form-control"
+                               value="{{ item.nomor_rangka or '' }}">
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label">Nomor Mesin</label>
+                        <input type="text" name="nomor_mesin"
+                               class="form-control"
+                               value="{{ item.nomor_mesin or '' }}">
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                            data-bs-dismiss="modal">
+                        Batal
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Simpan Perubahan
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}

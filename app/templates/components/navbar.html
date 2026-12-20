@@ -1,3 +1,4 @@
+
 {% set is_logged_in = current_user is defined and current_user.is_authenticated %}
 {% set user_role = (current_user.role | default('', true)) | lower if is_logged_in else '' %}
 {% set user_name = (current_user.nama or current_user.nama_lengkap or current_user.username or current_user.email or 'Pengguna') if is_logged_in else 'Tamu' %}
@@ -15,108 +16,169 @@
 {% endif %}
 
 {% if nav_mode | default('dashboard', true) == 'public' %}
+
 <nav class="navbar navbar-expand-lg navbar-light bk-navbar-public sticky-top" aria-label="Navigasi Utama">
   <div class="container">
+
     <a href="/" class="bk-brand">
       <span class="bk-brand-title">Bengkelin</span>
     </a>
 
-    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#bkPublicNavbar" aria-controls="bkPublicNavbar" aria-expanded="false" aria-label="Buka navigasi">
+    <button class="navbar-toggler border-0" type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#bkPublicNavbar"
+            aria-controls="bkPublicNavbar"
+            aria-expanded="false"
+            aria-label="Buka navigasi">
       <span class="navbar-toggler-icon"></span>
     </button>
 
     <div class="collapse navbar-collapse" id="bkPublicNavbar">
+
       <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
-        <li class="nav-item"><a class="nav-link" href="/#beranda">Beranda</a></li>
-        <li class="nav-item"><a class="nav-link" href="/#layanan">Layanan</a></li>
-        <li class="nav-item"><a class="nav-link" href="/#alur">Alur Servis</a></li>
-        <li class="nav-item"><a class="nav-link" href="/#peran">Hak Akses</a></li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#beranda">Beranda</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#layanan">Layanan</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#alur">Alur Servis</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="/#peran">Hak Akses</a>
+        </li>
       </ul>
 
       <div class="d-flex flex-wrap align-items-center gap-2">
+
         {% if is_logged_in %}
+
           <a href="{{ dashboard_url }}" class="btn btn-bk-primary btn-sm px-3 py-2">
-            <span>Dashboard</span>
+            Dashboard
           </a>
-          <a href="{{ url_for('auth.logout') }}"
-             class="btn btn-bk-outline btn-sm px-3 py-2"
-             data-confirm="Apakah Anda yakin ingin keluar dari akun {{ user_name }}?"
-             data-confirm-title="Konfirmasi Keluar"
-             data-confirm-label="Ya, Keluar">
-            <span>Keluar</span>
-          </a>
+
+          <form method="POST" action="{{ url_for('auth.logout') }}">
+            <button type="submit"
+                    class="btn btn-bk-outline btn-sm px-3 py-2"
+                    data-confirm="Apakah Anda yakin ingin keluar dari akun {{ user_name }}?"
+                    data-confirm-title="Konfirmasi Keluar"
+                    data-confirm-label="Ya, Keluar">
+              Keluar
+            </button>
+          </form>
+
         {% else %}
+
           <a href="{{ url_for('auth.login') }}" class="btn btn-bk-outline btn-sm px-3 py-2">
-            <span>Masuk</span>
+            Masuk
           </a>
-          <a href="{{ url_for('auth.register') }}" class="btn btn-bk-primary btn-sm px-3 py-2">
-            <span>Daftar</span>
-          </a>
+
         {% endif %}
+
       </div>
     </div>
   </div>
 </nav>
 
 {% else %}
+
 <header class="bk-topbar bk-no-print">
+
   <div class="bk-topbar-left">
-    <button type="button" class="bk-sidebar-toggle-btn" id="bkSidebarToggle" aria-label="Tampilkan atau sembunyikan menu">
+
+    <button type="button"
+            class="bk-sidebar-toggle-btn"
+            id="bkSidebarToggle"
+            aria-label="Tampilkan atau sembunyikan menu">
       <i class="bi bi-list fs-5"></i>
     </button>
-    <h1 class="bk-topbar-title">{{ page_heading | default('Bengkelin', true) }}</h1>
+
+    <h1 class="bk-topbar-title">
+      {{ page_heading | default('Bengkelin', true) }}
+    </h1>
+
   </div>
 
   <div class="bk-topbar-right">
-    <span class="bk-topbar-date d-none d-md-inline" id="bkTopbarDate">Hari ini</span>
+
+    <span class="bk-topbar-date d-none d-md-inline" id="bkTopbarDate">
+      Hari ini
+    </span>
 
     {% if is_logged_in %}
+
       <div class="dropdown">
-        <button class="bk-user-dropdown-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-          <span class="bk-user-dropdown-avatar">{{ user_name[:2] | upper }}</span>
-          <span class="d-none d-sm-inline fw-medium small">{{ user_name }}</span>
+
+        <button class="bk-user-dropdown-btn dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+
+          <span class="bk-user-dropdown-avatar">
+            {{ user_name[:2] | upper }}
+          </span>
+
+          <span class="d-none d-sm-inline fw-medium small">
+            {{ user_name }}
+          </span>
+
         </button>
+
         <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+
           <li class="px-3 py-2 border-bottom">
             <div class="fw-semibold small">{{ user_name }}</div>
-            <div class="text-muted" style="font-size: 0.75rem;">{{ user_role | capitalize if user_role else 'Pengguna' }}</div>
+            <div class="text-muted" style="font-size: 0.75rem;">
+              {{ user_role | capitalize if user_role else 'Pengguna' }}
+            </div>
           </li>
+
           {% if user_role == 'pelanggan' %}
             <li>
-              <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ url_for('pelanggan.profil') }}">
+              <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+                 href="{{ url_for('pelanggan.profil') }}">
                 <i class="bi bi-person text-secondary"></i>
                 <span>Profil Saya</span>
               </a>
             </li>
           {% endif %}
+
           <li>
-            <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="{{ url_for('auth.ubah_password') }}">
-              <i class="bi bi-key text-secondary"></i>
-              <span>Ubah Password</span>
-            </a>
-          </li>
-          <li>
-            <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="/">
+            <a class="dropdown-item d-flex align-items-center gap-2 py-2"
+               href="/">
               <i class="bi bi-house text-secondary"></i>
               <span>Halaman Utama</span>
             </a>
           </li>
+
           <li><hr class="dropdown-divider"></li>
+
           <li>
-            <a class="dropdown-item text-danger d-flex align-items-center gap-2 py-2"
-               href="{{ url_for('auth.logout') }}"
-               data-confirm="Apakah Anda yakin ingin keluar dari sistem?"
-               data-confirm-title="Konfirmasi Keluar"
-               data-confirm-label="Ya, Keluar">
-              <i class="bi bi-box-arrow-left"></i>
-              <span>Keluar</span>
-            </a>
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+              <button type="submit"
+                      class="dropdown-item text-danger d-flex align-items-center gap-2 py-2"
+                      data-confirm="Apakah Anda yakin ingin keluar dari sistem?"
+                      data-confirm-title="Konfirmasi Keluar"
+                      data-confirm-label="Ya, Keluar">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Keluar</span>
+              </button>
+            </form>
           </li>
+
         </ul>
       </div>
+
     {% else %}
-      <a href="{{ url_for('auth.login') }}" class="btn btn-bk-primary btn-sm">Masuk</a>
+
+      <a href="{{ url_for('auth.login') }}" class="btn btn-bk-primary btn-sm">
+        Masuk
+      </a>
+
     {% endif %}
+
   </div>
 </header>
+
 {% endif %}

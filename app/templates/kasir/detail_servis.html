@@ -1,0 +1,235 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2>Detail Pesanan Servis</h2>
+            <p class="text-muted">
+                Informasi lengkap pesanan servis kendaraan.
+            </p>
+        </div>
+
+        <a href="{{ url_for('kasir.servis') }}"
+           class="btn btn-secondary">
+            Kembali
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">
+            Informasi Pesanan
+        </div>
+
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr>
+                    <th width="30%">ID Servis</th>
+                    <td>{{ servis.id_servis }}</td>
+                </tr>
+
+                <tr>
+                    <th>ID Booking</th>
+                    <td>{{ servis.id_booking or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <th>Tanggal Masuk</th>
+                    <td>{{ servis.tanggal_masuk.strftime('%d-%m-%Y %H:%M') if servis.tanggal_masuk else '-' }}</td>
+                </tr>
+
+                <tr>
+                    <th>Tanggal Selesai</th>
+                    <td>{{ servis.tanggal_selesai.strftime('%d-%m-%Y %H:%M') if servis.tanggal_selesai else '-' }}</td>
+                </tr>
+
+                <tr>
+                    <th>Status Servis</th>
+                    <td>
+                        <span class="badge bg-primary">
+                            {{ servis.status_servis }}
+                        </span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">
+            Informasi Pelanggan
+        </div>
+
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr>
+                    <th width="30%">Nama Pelanggan</th>
+                    <td>{{ servis.nama_pelanggan }}</td>
+                </tr>
+
+                <tr>
+                    <th>Nomor HP</th>
+                    <td>{{ servis.no_hp }}</td>
+                </tr>
+
+                <tr>
+                    <th>Alamat</th>
+                    <td>{{ servis.alamat or '-' }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">
+            Informasi Kendaraan
+        </div>
+
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr>
+                    <th width="30%">Nomor Polisi</th>
+                    <td>{{ servis.nomor_polisi }}</td>
+                </tr>
+
+                <tr>
+                    <th>Merk</th>
+                    <td>{{ servis.merk }}</td>
+                </tr>
+
+                <tr>
+                    <th>Tipe</th>
+                    <td>{{ servis.tipe }}</td>
+                </tr>
+
+                <tr>
+                    <th>Tahun</th>
+                    <td>{{ servis.tahun }}</td>
+                </tr>
+
+                <tr>
+                    <th>Warna</th>
+                    <td>{{ servis.warna }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">
+            Informasi Mekanik
+        </div>
+
+        <div class="card-body">
+            <table class="table table-bordered">
+                <tr>
+                    <th width="30%">Nama Mekanik</th>
+                    <td>{{ servis.nama_mekanik or 'Belum ditentukan' }}</td>
+                </tr>
+
+                <tr>
+                    <th>Nomor HP</th>
+                    <td>{{ servis.hp_mekanik or '-' }}</td>
+                </tr>
+
+                <tr>
+                    <th>Spesialisasi</th>
+                    <td>{{ servis.spesialisasi or '-' }}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-3">
+        <div class="card-header fw-bold">
+            Informasi Pengerjaan
+        </div>
+
+        <div class="card-body">
+            <p>
+                <strong>Keluhan:</strong><br>
+                {{ servis.keluhan or '-' }}
+            </p>
+
+            <p>
+                <strong>Kondisi Kendaraan:</strong><br>
+                {{ servis.kondisi_kendaraan or '-' }}
+            </p>
+
+            <p>
+                <strong>Estimasi Biaya:</strong><br>
+                Rp {{ "{:,.0f}".format(servis.estimasi_biaya or 0) }}
+            </p>
+
+            <p>
+                <strong>Catatan:</strong><br>
+                {{ servis.catatan or '-' }}
+            </p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header fw-bold">
+            Perbarui Status Servis
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{{ url_for('kasir.ubah_status_servis', id_servis=servis.id_servis) }}">
+
+                <div class="mb-3">
+                    <label class="form-label">
+                        Status Servis
+                    </label>
+
+                    <select name="status_servis"
+                            class="form-select"
+                            required>
+
+                        {% for status in [
+                            'Menunggu',
+                            'Dikerjakan',
+                            'Selesai',
+                            'Sudah Diambil',
+                            'Dibatalkan'
+                        ] %}
+
+                        <option value="{{ status }}"
+                            {% if (servis.status_servis == 'Sedang Dikerjakan' and status == 'Dikerjakan')
+                                or servis.status_servis == status %}
+                                selected
+                            {% endif %}>
+                            {{ status }}
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Simpan Perubahan
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

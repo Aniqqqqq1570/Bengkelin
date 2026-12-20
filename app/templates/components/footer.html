@@ -1,18 +1,30 @@
+﻿
 {% if footer_mode | default('dashboard', true) == 'public' %}
+
 <footer class="bk-footer-public">
   <div class="container">
+
     <div class="row g-4 pb-4 border-bottom">
+
+      <!-- Informasi Bengkelin -->
       <div class="col-lg-5">
         <a href="/" class="bk-brand mb-2">
           <span class="bk-brand-title">Bengkelin</span>
         </a>
+
         <p class="small text-muted mb-0" style="max-width: 42ch;">
-          Sistem Informasi Manajemen Bengkel untuk pencatatan data pelanggan, kendaraan, booking servis, pengerjaan mekanik, transaksi kasir, dan laporan.
+          Sistem Informasi Manajemen Bengkel untuk pencatatan data pelanggan,
+          kendaraan, booking servis, pengerjaan mekanik, transaksi kasir,
+          dan laporan.
         </p>
       </div>
 
+      <!-- Navigasi -->
       <div class="col-6 col-lg-3">
-        <div class="fw-semibold small text-dark mb-2">Navigasi</div>
+        <div class="fw-semibold small text-dark mb-2">
+          Navigasi
+        </div>
+
         <ul class="list-unstyled d-flex flex-column gap-1 mb-0">
           <li><a href="/#beranda">Beranda</a></li>
           <li><a href="/#layanan">Layanan Bengkel</a></li>
@@ -21,32 +33,56 @@
         </ul>
       </div>
 
+      <!-- Jam Operasional dan Akses -->
       <div class="col-6 col-lg-4">
-        <div class="fw-semibold small text-dark mb-2">Jam Operasional &amp; Akses</div>
+        <div class="fw-semibold small text-dark mb-2">
+          Jam Operasional &amp; Akses
+        </div>
+
         <ul class="list-unstyled small text-muted d-flex flex-column gap-1 mb-0">
-          <li>Senin – Sabtu, 08.00 – 17.00 WIB</li>
+          <li>Senin â€“ Sabtu, 08.00 â€“ 17.00 WIB</li>
           <li>Booking servis online tersedia melalui akun pelanggan</li>
+
           <li class="pt-1">
-            <a href="{{ url_for('auth.login') }}" class="text-primary fw-medium">Masuk ke sistem</a>
+            <a href="{{ url_for('auth.login') }}"
+               class="text-primary fw-medium">
+              Masuk ke sistem
+            </a>
             &middot;
-            <a href="{{ url_for('auth.register') }}" class="text-primary fw-medium">Daftar pelanggan</a>
+            <a href="{{ url_for('auth.login') }}"
+               class="text-primary fw-medium">
+              Daftar pelanggan
+            </a>
           </li>
         </ul>
       </div>
+
     </div>
 
+    <!-- Copyright -->
     <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pt-3 small text-muted">
       <span>&copy; 2026 Bengkelin.</span>
       <span>Sistem Informasi Manajemen Bengkel</span>
     </div>
+
   </div>
 </footer>
 
 {% else %}
+
 <footer class="bk-footer-dashboard bk-no-print">
   <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2">
-    <span>&copy; 2026 Bengkelin — Sistem Informasi Manajemen Bengkel.</span>
-    <span>Admin &middot; Kasir &middot; Mekanik &middot; Pelanggan</span>
+
+    <span>
+      &copy; 2026 Bengkelin â€” Sistem Informasi Manajemen Bengkel.
+    </span>
+
+    <span>
+      Admin &middot; Kasir &middot; Mekanik &middot; Pelanggan
+    </span>
+
   </div>
 </footer>
+
 {% endif %}
+

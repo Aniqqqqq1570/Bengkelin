@@ -1,0 +1,232 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Booking Servis — Bengkelin{% endblock %}
+{% block title %}Booking Servis{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('pelanggan.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPelanggan"
+                aria-controls="navbarPelanggan"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPelanggan">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.kendaraan') }}">
+                        Kendaraan Saya
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('pelanggan.booking') }}">
+                        Booking Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.riwayat_servis') }}">
+                        Riwayat Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.profil') }}">
+                        Profil Saya
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Layanan Pelanggan</p>
+                <h1>Booking Servis</h1>
+                <p class="text-secondary mb-0">
+                    Buat jadwal servis untuk kendaraan Anda.
+                </p>
+            </div>
+        </section>
+
+        <div class="row g-4">
+
+            <!-- FORM BOOKING -->
+            <div class="col-lg-7">
+                <section class="bk-pelanggan-panel h-100">
+
+                    <div class="bk-pelanggan-panel-heading">
+                        <div>
+                            <h2>Form Booking Servis</h2>
+                            <p>Lengkapi informasi untuk mengajukan jadwal servis.</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3 p-md-4">
+
+                        {% if kendaraan %}
+
+                        <form method="POST" action="{{ url_for('pelanggan.booking') }}">
+
+                            <div class="mb-3">
+                                <label for="id_kendaraan" class="form-label">
+                                    Pilih Kendaraan
+                                </label>
+
+                                <select name="id_kendaraan" id="id_kendaraan"
+                                        class="form-select" required>
+                                    <option value="">-- Pilih Kendaraan --</option>
+
+                                    {% for item in kendaraan %}
+                                    <option value="{{ item.id_kendaraan }}">
+                                        {{ item.nomor_polisi }} - {{ item.merk }} {{ item.tipe }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="tanggal_booking" class="form-label">
+                                        Tanggal Booking
+                                    </label>
+
+                                    <input type="date"
+                                           name="tanggal_booking"
+                                           id="tanggal_booking"
+                                           class="form-control"
+                                           min="{{ today }}"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="jam_booking" class="form-label">
+                                        Jam Booking
+                                    </label>
+
+                                    <input type="time"
+                                           name="jam_booking"
+                                           id="jam_booking"
+                                           class="form-control"
+                                           required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="keluhan" class="form-label">
+                                    Keluhan Kendaraan
+                                </label>
+
+                                <textarea name="keluhan"
+                                          id="keluhan"
+                                          class="form-control"
+                                          rows="4"
+                                          placeholder="Jelaskan masalah kendaraan Anda..."
+                                          required></textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="bi bi-calendar-check me-1"></i>
+                                    Ajukan Booking
+                                </button>
+                            </div>
+
+                        </form>
+
+                        {% else %}
+
+                        <div class="text-center py-4">
+                            <i class="bi bi-car-front fs-1 text-secondary"></i>
+
+                            <p class="text-secondary mt-3">
+                                Anda belum memiliki data kendaraan.
+                            </p>
+
+                            <a href="{{ url_for('pelanggan.kendaraan') }}"
+                               class="btn btn-primary">
+                                Tambah Kendaraan
+                            </a>
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+                </section>
+            </div>
+
+            <!-- INFORMASI BOOKING -->
+            <div class="col-lg-5">
+                <section class="bk-pelanggan-panel h-100">
+
+                    <div class="p-3 p-md-4">
+                        <h2 class="h6 fw-bold mb-3">
+                            <i class="bi bi-info-circle me-1"></i>
+                            Informasi Booking
+                        </h2>
+
+                        <p class="text-secondary small">
+                            Sebelum mengajukan booking, perhatikan beberapa hal berikut:
+                        </p>
+
+                        <ul class="text-secondary small ps-3 mb-0">
+                            <li class="mb-3">
+                                Pastikan kendaraan sudah terdaftar.
+                            </li>
+
+                            <li class="mb-3">
+                                Pilih tanggal dan jam sesuai rencana kedatangan.
+                            </li>
+
+                            <li class="mb-3">
+                                Jelaskan keluhan kendaraan dengan lengkap.
+                            </li>
+
+                            <li>
+                                Tunggu konfirmasi dari petugas bengkel.
+                            </li>
+                        </ul>
+                    </div>
+
+                </section>
+            </div>
+
+        </div>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}

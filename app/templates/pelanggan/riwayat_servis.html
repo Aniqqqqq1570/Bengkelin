@@ -1,0 +1,260 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Riwayat Servis — Bengkelin{% endblock %}
+{% block title %}Riwayat Servis{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('pelanggan.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPelanggan"
+                aria-controls="navbarPelanggan"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPelanggan">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.kendaraan') }}">
+                        Kendaraan Saya
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.booking') }}">
+                        Booking Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('pelanggan.riwayat_servis') }}">
+                        Riwayat Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.profil') }}">
+                        Profil Saya
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Aktivitas Kendaraan</p>
+                <h1>Riwayat Servis</h1>
+                <p class="text-secondary mb-0">
+                    Lihat perkembangan booking dan riwayat servis kendaraan Anda.
+                </p>
+            </div>
+        </section>
+
+        <!-- RIWAYAT BOOKING -->
+        <section class="bk-pelanggan-panel mb-4">
+
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Riwayat Booking</h2>
+                    <p>Daftar pengajuan booking servis kendaraan Anda.</p>
+                </div>
+            </div>
+
+            {% if booking %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Kendaraan</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
+                            <th>Keluhan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in booking %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <span class="fw-semibold">
+                                    {{ item.kendaraan.nomor_polisi }}
+                                </span>
+                                <div class="small text-secondary">
+                                    {{ item.kendaraan.merk }} {{ item.kendaraan.tipe }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ item.tanggal_booking.strftime('%d-%m-%Y') if item.tanggal_booking else '-' }}
+                            </td>
+
+                            <td>
+                                {{ item.jam_booking.strftime('%H:%M') if item.jam_booking else '-' }}
+                            </td>
+
+                            <td>{{ item.keluhan or '-' }}</td>
+
+                            <td>
+                                {% if item.status_booking == 'Diterima' %}
+                                    <span class="badge bg-success">Diterima</span>
+                                {% elif item.status_booking == 'Ditolak' %}
+                                    <span class="badge bg-danger">Ditolak</span>
+                                {% elif item.status_booking == 'Selesai' %}
+                                    <span class="badge bg-primary">Selesai</span>
+                                {% elif item.status_booking == 'Dibatalkan' %}
+                                    <span class="badge bg-secondary">Dibatalkan</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        {{ item.status_booking }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-calendar-x fs-1 text-secondary"></i>
+                <p class="text-secondary mt-2 mb-0">
+                    Belum ada riwayat booking.
+                </p>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <!-- RIWAYAT PENGERJAAN SERVIS -->
+        <section class="bk-pelanggan-panel">
+
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Riwayat Pengerjaan Servis</h2>
+                    <p>Daftar servis yang pernah atau sedang dikerjakan.</p>
+                </div>
+            </div>
+
+            {% if servis %}
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Kendaraan</th>
+                            <th>Tanggal Masuk</th>
+                            <th>Tanggal Selesai</th>
+                            <th>Status</th>
+                            <th>Estimasi Biaya</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in servis %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+
+                            <td>
+                                <span class="fw-semibold">
+                                    {{ item.kendaraan.nomor_polisi }}
+                                </span>
+                                <div class="small text-secondary">
+                                    {{ item.kendaraan.merk }} {{ item.kendaraan.tipe }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ item.tanggal_masuk.strftime('%d-%m-%Y') if item.tanggal_masuk else '-' }}
+                            </td>
+
+                            <td>
+                                {% if item.tanggal_selesai %}
+                                    {{ item.tanggal_selesai.strftime('%d-%m-%Y') }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if item.status_servis == 'Selesai' %}
+                                    <span class="badge bg-success">Selesai</span>
+                                {% elif item.status_servis == 'Dibatalkan' %}
+                                    <span class="badge bg-danger">Dibatalkan</span>
+                                {% elif item.status_servis == 'Sedang Dikerjakan' %}
+                                    <span class="badge bg-primary">Sedang Dikerjakan</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        {{ item.status_servis }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                Rp {{ "{:,.0f}".format(item.estimasi_biaya or 0).replace(",", ".") }}
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('pelanggan.detail_servis', id_servis=item.id_servis) }}"
+                                   class="btn btn-sm btn-outline-primary">
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <div class="text-center py-4">
+                <i class="bi bi-tools fs-1 text-secondary"></i>
+                <p class="text-secondary mt-2 mb-0">
+                    Belum ada riwayat pengerjaan servis.
+                </p>
+            </div>
+            {% endif %}
+
+        </section>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}

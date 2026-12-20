@@ -1,54 +1,109 @@
 
-{% extends "base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}Login - Bengkelin{% endblock %}
+{% block full_title %}Login — Bengkelin{% endblock %}
+{% block body_class %}bk-body-auth{% endblock %}
+{% block page_css %}{% endblock %}
+{% block page_js %}{% endblock %}
 
-{% block content %}
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow">
-                <div class="card-body p-4">
-                    <h3 class="text-center mb-4">Login Bengkelin</h3>
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
 
-                    {% with messages = get_flashed_messages(with_categories=true) %}
-                        {% for category, message in messages %}
-                            <div class="alert alert-{{ category }}">
-                                {{ message }}
-                            </div>
-                        {% endfor %}
-                    {% endwith %}
+{% block app_shell %}
+<div class="bk-login-page">
 
-                    <form method="POST" action="{{ url_for('auth.login') }}">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
-                            <input
-                                type="email"
-                                class="form-control"
-                                id="email"
-                                name="email"
-                                required
-                            >
-                        </div>
+    <div class="bk-login-card">
 
-                        <div class="mb-3">
-                            <label for="password" class="form-label">Password</label>
-                            <input
-                                type="password"
-                                class="form-control"
-                                id="password"
-                                name="password"
-                                required
-                            >
-                        </div>
+        <div class="bk-login-header">
+            <h1>Bengkelin</h1>
+            <p>Sistem Informasi Manajemen Bengkel</p>
+        </div>
 
-                        <button type="submit" class="btn btn-primary w-100">
-                            Login
-                        </button>
-                    </form>
+        <div class="bk-login-heading">
+            <h2>Selamat Datang</h2>
+            <p>Silakan masuk menggunakan akun Anda.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="bk-login-alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.login') }}">
+
+            <div class="bk-login-group">
+                <label for="email">Alamat Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="bk-login-input"
+                    placeholder="nama@email.com"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="bk-login-group">
+                <label for="password">Password</label>
+
+                <div class="bk-login-password">
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="bk-login-input"
+                        placeholder="Masukkan password"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="bk-login-toggle"
+                        onclick="togglePassword()"
+                    >
+                        Tampilkan
+                    </button>
                 </div>
             </div>
+
+            <button type="submit" class="bk-login-button">
+                Masuk
+            </button>
+
+        </form>
+
+        <div class="bk-login-footer">
+            <a href="{{ url_for('auth.index') }}">
+                Kembali ke halaman utama
+            </a>
+
+            <p>© 2026 Bengkelin</p>
         </div>
+
     </div>
+
 </div>
+
+<script>
+function togglePassword() {
+    const password = document.getElementById("password");
+    const button = document.querySelector(".bk-login-toggle");
+
+    if (password.type === "password") {
+        password.type = "text";
+        button.textContent = "Sembunyikan";
+    } else {
+        password.type = "password";
+        button.textContent = "Tampilkan";
+    }
+}
+</script>
 {% endblock %}

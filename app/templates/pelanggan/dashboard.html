@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block full_title %}Dashboard Pelanggan — Bengkelin{% endblock %}
+{% block title %}Dashboard Pelanggan{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+{% set nama_pelanggan = pelanggan.nama_pelanggan if pelanggan else 'Pelanggan' %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('pelanggan.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPelanggan"
+                aria-controls="navbarPelanggan"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPelanggan">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('pelanggan.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.kendaraan') }}">
+                        Kendaraan Saya
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.booking') }}">
+                        Booking Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.riwayat_servis') }}">
+                        Riwayat Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.profil') }}">
+                        Profil Saya
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Dashboard Pelanggan</p>
+                <h1>Selamat datang, {{ nama_pelanggan }}.</h1>
+                <p class="text-secondary mb-0">
+                    Pantau kendaraan dan aktivitas servis Anda melalui halaman ini.
+                </p>
+            </div>
+
+            <a href="{{ url_for('pelanggan.booking') }}" class="btn btn-primary px-4">
+                Booking Servis
+            </a>
+        </section>
+
+        <section class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="bk-pelanggan-stat">
+                    <p>Jumlah Kendaraan</p>
+                    <h2>{{ jumlah_kendaraan }}</h2>
+                    <a href="{{ url_for('pelanggan.kendaraan') }}">Lihat kendaraan</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="bk-pelanggan-stat">
+                    <p>Jumlah Booking</p>
+                    <h2>{{ jumlah_booking }}</h2>
+                    <a href="{{ url_for('pelanggan.booking') }}">Booking servis</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="bk-pelanggan-stat">
+                    <p>Jumlah Servis</p>
+                    <h2>{{ jumlah_servis }}</h2>
+                    <a href="{{ url_for('pelanggan.riwayat_servis') }}">Lihat riwayat</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel mb-4">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Booking Terbaru</h2>
+                    <p>Daftar pengajuan booking servis kendaraan Anda.</p>
+                </div>
+                <a href="{{ url_for('pelanggan.booking') }}">Booking servis</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kendaraan</th>
+                            <th>Tanggal</th>
+                            <th>Jam</th>
+                            <th>Keluhan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in booking_terbaru %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ booking.kendaraan.nomor_polisi }}
+                            </td>
+                            <td>
+                                {{ booking.tanggal_booking.strftime('%d-%m-%Y') if booking.tanggal_booking else '-' }}
+                            </td>
+                            <td>
+                                {{ booking.jam_booking.strftime('%H:%M') if booking.jam_booking else '-' }}
+                            </td>
+                            <td>{{ booking.keluhan or '-' }}</td>
+                            <td>
+                                <span class="bk-status">
+                                    {{ booking.status_booking or '-' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                Belum ada booking servis.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Servis Terbaru</h2>
+                    <p>Informasi pengerjaan servis kendaraan Anda.</p>
+                </div>
+                <a href="{{ url_for('pelanggan.riwayat_servis') }}">Lihat semua</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kendaraan</th>
+                            <th>Tanggal Masuk</th>
+                            <th>Status Servis</th>
+                            <th>Estimasi Biaya</th>
+                            <th>Detail</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for servis in servis_terbaru %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ servis.kendaraan.nomor_polisi }}
+                            </td>
+                            <td>
+                                {{ servis.tanggal_masuk.strftime('%d-%m-%Y') if servis.tanggal_masuk else '-' }}
+                            </td>
+                            <td>
+                                <span class="bk-status">
+                                    {{ servis.status_servis or '-' }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if servis.estimasi_biaya is not none %}
+                                    Rp {{ "{:,.0f}".format(servis.estimasi_biaya).replace(",", ".") }}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a class="bk-detail-link"
+                                   href="{{ url_for('pelanggan.detail_servis', id_servis=servis.id_servis) }}">
+                                    Detail
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                Belum ada riwayat servis.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}

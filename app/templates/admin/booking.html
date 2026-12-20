@@ -1,0 +1,323 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Booking Servis Masuk — Bengkelin{% endblock %}
+{% block title %}Booking Servis Masuk{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+{% set nama_admin = current_user.nama or current_user.nama_lengkap or current_user.username or 'Admin' %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('admin.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarAdmin"
+                aria-controls="navbarAdmin"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarAdmin">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin.layanan') }}">
+                        Layanan Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('admin.daftar_booking') }}">
+                        Booking Masuk
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('admin.servis') }}">
+                        Data Servis
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <!-- HEADER HALAMAN -->
+        <section class="bk-pelanggan-heading mb-4">
+            <div>
+                <p class="text-secondary small mb-1">Halaman Admin</p>
+                <h1>Booking Servis Masuk</h1>
+                <p class="text-secondary mb-0">
+                    Kelola booking pelanggan, atur jadwal, dan buat pesanan servis.
+                </p>
+            </div>
+        </section>
+
+        <!-- DAFTAR BOOKING -->
+        <div class="bk-card">
+
+            <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h5 class="fw-bold mb-1" style="font-size: 16px;">
+                        <i class="bi bi-calendar-check me-2 text-primary"></i>
+                        Daftar Booking Pelanggan
+                    </h5>
+
+                    <p class="text-secondary small mb-0">
+                        Informasi booking dan jadwal servis pelanggan.
+                    </p>
+                </div>
+
+                <span class="badge rounded-pill bg-light text-secondary border px-3 py-2">
+                    {{ data_booking | length }} Booking
+                </span>
+            </div>
+
+            <div class="table-responsive p-3">
+                <table class="table align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th class="py-3">No</th>
+                            <th class="py-3">ID Booking</th>
+                            <th class="py-3">Pelanggan</th>
+                            <th class="py-3">Kendaraan</th>
+                            <th class="py-3">Keluhan</th>
+                            <th class="py-3">Jadwal</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3">Atur Jadwal</th>
+                            <th class="py-3">Proses</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in data_booking %}
+                        <tr>
+
+                            <td>{{ loop.index }}</td>
+
+                            <td class="fw-semibold">
+                                #{{ item.id_booking }}
+                            </td>
+
+                            <td>
+                                <div class="fw-semibold">
+                                    {{ item.nama_pelanggan }}
+                                </div>
+
+                                <small class="text-secondary">
+                                    <i class="bi bi-telephone me-1"></i>
+                                    {{ item.no_hp or '-' }}
+                                </small>
+                            </td>
+
+                            <td>
+                                <div class="fw-medium">
+                                    {{ item.merk or '' }} {{ item.tipe or '' }}
+                                </div>
+
+                                <small class="text-secondary">
+                                    {{ item.nomor_polisi }}
+                                </small>
+                            </td>
+
+                            <td>
+                                <span class="text-secondary">
+                                    {{ item.keluhan or '-' }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="fw-medium">
+                                    {{ item.tanggal_booking.strftime('%d-%m-%Y') if item.tanggal_booking else '-' }}
+                                </div>
+
+                                <small class="text-secondary">
+                                    {{ item.jam_booking.strftime('%H:%M') if item.jam_booking else '-' }}
+                                </small>
+                            </td>
+
+                            <!-- STATUS -->
+                            <td>
+                                {% if item.status_booking == 'Dijadwalkan' %}
+                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">
+                                        Dijadwalkan
+                                    </span>
+
+                                {% elif item.status_booking == 'Menunggu' %}
+                                    <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                        Menunggu
+                                    </span>
+
+                                {% elif item.status_booking == 'Dibatalkan' %}
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary border">
+                                        Dibatalkan
+                                    </span>
+
+                                {% elif item.status_booking == 'Ditolak' %}
+                                    <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger-subtle">
+                                        Ditolak
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge rounded-pill bg-info-subtle text-info-emphasis border border-info-subtle">
+                                        {{ item.status_booking }}
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- ATUR JADWAL -->
+                            <td style="min-width: 190px;">
+                                <form method="POST"
+                                      action="{{ url_for('admin.jadwalkan_booking', id_booking=item.id_booking) }}">
+
+                                    <div class="mb-2">
+                                        <label class="form-label small text-secondary">
+                                            Tanggal
+                                        </label>
+
+                                        <input class="form-control form-control-sm"
+                                               type="date"
+                                               name="tanggal_booking"
+                                               value="{{ item.tanggal_booking.strftime('%Y-%m-%d') if item.tanggal_booking else '' }}"
+                                               required>
+                                    </div>
+
+                                    <div class="mb-2">
+                                        <label class="form-label small text-secondary">
+                                            Jam
+                                        </label>
+
+                                        <input class="form-control form-control-sm"
+                                               type="time"
+                                               name="jam_booking"
+                                               value="{{ item.jam_booking.strftime('%H:%M') if item.jam_booking else '' }}"
+                                               required>
+                                    </div>
+
+                                    <button class="btn btn-bk-outline btn-sm w-100"
+                                            type="submit">
+                                        <i class="bi bi-calendar-check me-1"></i>
+                                        Simpan Jadwal
+                                    </button>
+                                </form>
+                            </td>
+
+                            <!-- PROSES BOOKING -->
+                            <td style="min-width: 220px;">
+
+                                {% if item.status_booking in ['Ditolak', 'Dibatalkan'] %}
+
+                                    <span class="badge rounded-pill bg-secondary-subtle text-secondary border">
+                                        Tidak Dapat Diproses
+                                    </span>
+
+                                {% elif item.sudah_dibuat_servis %}
+
+                                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Sudah Dibuat
+                                    </span>
+
+                                {% else %}
+
+                                    <form method="POST"
+                                          action="{{ url_for('admin.konversi_booking_servis', id_booking=item.id_booking) }}"
+                                          onsubmit="return confirm('Buat booking ini menjadi pesanan servis?')">
+
+                                        <div class="mb-2">
+                                            <label class="form-label small text-secondary">
+                                                Pilih Mekanik
+                                            </label>
+
+                                            <select class="form-select form-select-sm"
+                                                    name="id_mekanik"
+                                                    required>
+
+                                                <option value="">
+                                                    -- Pilih Mekanik --
+                                                </option>
+
+                                                {% for mekanik in daftar_mekanik %}
+                                                    <option value="{{ mekanik.id_mekanik }}">
+                                                        {{ mekanik.nama_mekanik }}
+                                                    </option>
+                                                {% endfor %}
+
+                                            </select>
+                                        </div>
+
+                                        {% if daftar_mekanik %}
+
+                                            <button class="btn btn-bk-primary btn-sm w-100"
+                                                    type="submit">
+                                                <i class="bi bi-plus-circle me-1"></i>
+                                                Buat Pesanan Servis
+                                            </button>
+
+                                        {% else %}
+
+                                            <button class="btn btn-secondary btn-sm w-100"
+                                                    type="button"
+                                                    disabled>
+                                                Mekanik Tidak Tersedia
+                                            </button>
+
+                                        {% endif %}
+
+                                    </form>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5">
+                                <i class="bi bi-calendar-x fs-2 text-secondary d-block mb-2"></i>
+
+                                <span class="text-secondary">
+                                    Belum ada booking pelanggan.
+                                </span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}

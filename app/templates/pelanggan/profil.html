@@ -1,0 +1,286 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Profil Saya — Bengkelin{% endblock %}
+{% block title %}Profil Saya{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('pelanggan.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarPelanggan"
+                aria-controls="navbarPelanggan"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarPelanggan">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.kendaraan') }}">
+                        Kendaraan Saya
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.booking') }}">
+                        Booking Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('pelanggan.riwayat_servis') }}">
+                        Riwayat Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('pelanggan.profil') }}">
+                        Profil Saya
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <div class="bk-profil-heading mb-4">
+            <div>
+                <h1>Profil Saya</h1>
+                <p>Kelola informasi pribadi dan akun Bengkelin Anda.</p>
+            </div>
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('pelanggan.profil') }}"
+              enctype="multipart/form-data">
+
+            <!-- IDENTITAS PELANGGAN -->
+            <section class="bk-profil-card mb-4">
+                <div class="bk-profil-identity">
+
+                    <div class="bk-profil-avatar">
+                        {% if pelanggan and pelanggan.foto_profil %}
+                            <img
+                                id="previewFoto"
+                                src="{{ url_for('static', filename='uploads/profil/' ~ pelanggan.foto_profil) }}"
+                                alt="Foto profil pelanggan"
+                            >
+                        {% else %}
+                            <div class="bk-profil-avatar-placeholder" id="avatarPlaceholder">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <img id="previewFoto" alt="Preview foto profil" hidden>
+                        {% endif %}
+                    </div>
+
+                    <div class="bk-profil-identity-info">
+                        <h2>
+                            {{ pelanggan.nama_pelanggan if pelanggan else current_user.nama }}
+                        </h2>
+                        <p>{{ current_user.email }}</p>
+
+                        <label for="foto_profil" class="btn btn-outline-primary btn-sm">
+                            <i class="bi bi-camera me-1"></i>
+                            Ganti Foto
+                        </label>
+
+                        <input
+                            type="file"
+                            id="foto_profil"
+                            name="foto_profil"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            hidden
+                        >
+
+                        <small class="d-block text-secondary mt-2">
+                            JPG, PNG, atau WEBP. Maksimal 2 MB.
+                        </small>
+                    </div>
+
+                </div>
+            </section>
+
+            <div class="row g-4">
+
+                <!-- INFORMASI PRIBADI -->
+                <div class="col-lg-8">
+                    <section class="bk-profil-card h-100">
+
+                        <div class="bk-profil-card-header">
+                            <div>
+                                <h3>Informasi Pribadi</h3>
+                                <p>Pastikan informasi berikut selalu benar.</p>
+                            </div>
+                        </div>
+
+                        <div class="bk-profil-card-body">
+
+                            <div class="mb-3">
+                                <label for="nama_pelanggan" class="form-label">
+                                    Nama Lengkap
+                                </label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="nama_pelanggan"
+                                    name="nama_pelanggan"
+                                    value="{{ pelanggan.nama_pelanggan if pelanggan else '' }}"
+                                    placeholder="Masukkan nama lengkap"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="no_hp" class="form-label">
+                                    Nomor HP
+                                </label>
+                                <input
+                                    type="tel"
+                                    class="form-control"
+                                    id="no_hp"
+                                    name="no_hp"
+                                    value="{{ pelanggan.no_hp if pelanggan else '' }}"
+                                    placeholder="Contoh: 081234567890"
+                                    maxlength="20"
+                                    required
+                                >
+                            </div>
+
+                            <div class="mb-0">
+                                <label for="alamat" class="form-label">
+                                    Alamat Lengkap
+                                </label>
+                                <textarea
+                                    class="form-control"
+                                    id="alamat"
+                                    name="alamat"
+                                    rows="4"
+                                    placeholder="Masukkan alamat lengkap"
+                                    required
+                                >{{ pelanggan.alamat if pelanggan else '' }}</textarea>
+                            </div>
+
+                        </div>
+                    </section>
+                </div>
+
+                <!-- INFORMASI AKUN -->
+                <div class="col-lg-4">
+                    <section class="bk-profil-card h-100">
+
+                        <div class="bk-profil-card-header">
+                            <div>
+                                <h3>Informasi Akun</h3>
+                                <p>Detail akun yang digunakan untuk masuk.</p>
+                            </div>
+                        </div>
+
+                        <div class="bk-profil-card-body">
+
+                            <div class="bk-profil-account-item">
+                                <span>Nama Pengguna</span>
+                                <strong>{{ current_user.nama }}</strong>
+                            </div>
+
+                            <div class="bk-profil-account-item">
+                                <span>Email</span>
+                                <strong>{{ current_user.email }}</strong>
+                            </div>
+
+                            <div class="bk-profil-account-item">
+                                <span>Jenis Akun</span>
+                                <strong>Pelanggan</strong>
+                            </div>
+
+                        </div>
+                    </section>
+                </div>
+
+            </div>
+
+            <div class="bk-profil-actions mt-4">
+                <button type="submit" class="btn btn-primary px-4">
+                    <i class="bi bi-check2-circle me-1"></i>
+                    Simpan Perubahan
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const inputFoto = document.getElementById("foto_profil");
+    const previewFoto = document.getElementById("previewFoto");
+    const placeholder = document.getElementById("avatarPlaceholder");
+
+    if (inputFoto) {
+        inputFoto.addEventListener("change", function () {
+            const file = this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            const tipeDiizinkan = [
+                "image/jpeg",
+                "image/png",
+                "image/webp"
+            ];
+
+            if (!tipeDiizinkan.includes(file.type)) {
+                alert("Pilih foto JPG, PNG, atau WEBP.");
+                this.value = "";
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert("Ukuran foto maksimal 2 MB.");
+                this.value = "";
+                return;
+            }
+
+            previewFoto.src = URL.createObjectURL(file);
+            previewFoto.hidden = false;
+
+            if (placeholder) {
+                placeholder.style.display = "none";
+            }
+        });
+    }
+});
+</script>
+
+{% endblock %}

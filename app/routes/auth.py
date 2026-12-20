@@ -1,12 +1,35 @@
-from flask import Blueprint, render_template, request, redirect, url_for, flash
-from flask_login import login_user, logout_user, login_required, current_user
+
+
+from flask import (
+    Blueprint,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    flash,
+    current_app
+)
+from flask_login import (
+    login_user,
+    logout_user,
+    login_required,
+    current_user
+)
+
 from app.models.user import User
 from app.utils.helpers import verify_password
-from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
+
 
 auth_bp = Blueprint("auth", __name__)
 
 
+# HALAMAN BERANDA PUBLIK
+@auth_bp.route("/")
+def index():
+    return render_template("index.html")
+
+
+# REDIRECT BERDASARKAN ROLE
 def redirect_by_role(role):
     dashboards = {
         "Admin": "admin.dashboard",
@@ -28,15 +51,7 @@ def redirect_by_role(role):
     return redirect(url_for("auth.login"))
 
 
-    endpoint = dashboards.get(role)
-
-    if endpoint:
-        return redirect(url_for(endpoint))
-
-    logout_user()
-    flash("Role pengguna tidak dikenali.", "danger")
-    return redirect(url_for("auth.login"))
-
+# LOGIN
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
@@ -64,12 +79,14 @@ def login():
     return render_template("auth/login.html")
 
 
+# DASHBOARD
 @auth_bp.route("/dashboard")
 @login_required
 def dashboard():
     return f"Login berhasil! Selamat datang, {current_user.nama}."
 
 
+# LOGOUT
 @auth_bp.route("/logout", methods=["POST"])
 @login_required
 def logout():

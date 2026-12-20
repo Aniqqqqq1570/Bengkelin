@@ -1,21 +1,33 @@
-{# Komponen Flash Message terpadu untuk Flask get_flashed_messages #}
+
+{# Komponen Flash Message untuk Flask #}
+
 {% with messages = get_flashed_messages(with_categories=true) %}
+
   {% if messages %}
-    <div class="bk-alert-stack" role="region" aria-label="Notifikasi sistem">
+
+    <div class="bk-alert-stack"
+         role="region"
+         aria-label="Notifikasi sistem">
+
       {% for category, message in messages %}
+
         {% set raw_cat = (category | default('info', true)) | lower %}
+
         {% if raw_cat in ['success', 'ok'] %}
           {% set bs_cat = 'success' %}
           {% set icon_cls = 'bi-check-circle-fill' %}
           {% set auto_close = true %}
+
         {% elif raw_cat in ['danger', 'error', 'fail'] %}
           {% set bs_cat = 'danger' %}
           {% set icon_cls = 'bi-exclamation-octagon-fill' %}
           {% set auto_close = false %}
+
         {% elif raw_cat in ['warning', 'warn'] %}
           {% set bs_cat = 'warning' %}
           {% set icon_cls = 'bi-exclamation-triangle-fill' %}
           {% set auto_close = true %}
+
         {% else %}
           {% set bs_cat = 'info' %}
           {% set icon_cls = 'bi-info-circle-fill' %}
@@ -24,12 +36,29 @@
 
         <div class="alert alert-{{ bs_cat }} alert-dismissible fade show bk-alert"
              role="alert"
-             {% if auto_close %}data-auto-dismiss="5000"{% endif %}>
-          <i class="bi {{ icon_cls }} bk-alert-icon" aria-hidden="true"></i>
-          <div class="bk-alert-content">{{ message }}</div>
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup notifikasi"></button>
+             {% if auto_close %}
+               data-auto-dismiss="5000"
+             {% endif %}>
+
+          <i class="bi {{ icon_cls }} bk-alert-icon"
+             aria-hidden="true"></i>
+
+          <div class="bk-alert-content">
+            {{ message | e }}
+          </div>
+
+          <button type="button"
+                  class="btn-close"
+                  data-bs-dismiss="alert"
+                  aria-label="Tutup notifikasi">
+          </button>
+
         </div>
+
       {% endfor %}
+
     </div>
+
   {% endif %}
+
 {% endwith %}
