@@ -185,9 +185,9 @@
                         <label for="uang_diterima" class="form-label fw-semibold">
                             Uang Diterima
                         </label>
-                        <input type="number" name="uang_diterima"
-                               id="uang_diterima" class="form-control"
-                               min="1" step="1"
+                        <input type="text" name="uang_diterima"
+                               id="uang_diterima" class="form-control rupiah-input"
+                               inputmode="numeric" autocomplete="off"
                                placeholder="Masukkan jumlah uang diterima">
                         <small class="text-secondary">
                             Jika uang diterima melebihi tagihan, sistem akan menghitung kembalian.
@@ -198,9 +198,9 @@
                         <label for="jumlah_bayar" class="form-label fw-semibold">
                             Jumlah Transfer
                         </label>
-                        <input type="number" name="jumlah_bayar"
-                               id="jumlah_bayar" class="form-control"
-                               min="1" step="1"
+                        <input type="text" name="jumlah_bayar"
+                               id="jumlah_bayar" class="form-control rupiah-input"
+                               inputmode="numeric" autocomplete="off"
                                placeholder="Masukkan jumlah transfer">
 
                         <label for="keterangan" class="form-label fw-semibold mt-3">
@@ -290,6 +290,32 @@ document.addEventListener('DOMContentLoaded', function () {
     const uangDiterima = document.getElementById('uang_diterima');
     const jumlahBayar = document.getElementById('jumlah_bayar');
 
+    // Format angka menggunakan titik ribuan.
+    function formatRupiah(input) {
+        let angka = input.value.replace(/\D/g, '');
+
+        if (angka === '') {
+            input.value = '';
+            return;
+        }
+
+        input.value = angka.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    // Mengubah nominal berformat titik menjadi angka biasa.
+    function ambilAngka(input) {
+        return Number(input.value.replace(/\./g, '')) || 0;
+    }
+
+    // Terapkan format pada kedua kolom nominal.
+    uangDiterima.addEventListener('input', function () {
+        formatRupiah(this);
+    });
+
+    jumlahBayar.addEventListener('input', function () {
+        formatRupiah(this);
+    });
+
     function aturMetodePembayaran() {
         const pilihan = metode.value;
 
@@ -311,15 +337,21 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        if (metode.value === 'Tunai' && Number(uangDiterima.value) <= 0) {
+        if (metode.value === 'Tunai' && ambilAngka(uangDiterima) <= 0) {
             event.preventDefault();
             alert('Masukkan jumlah uang yang diterima.');
+            return;
         }
 
-        if (metode.value === 'Transfer' && Number(jumlahBayar.value) <= 0) {
+        if (metode.value === 'Transfer' && ambilAngka(jumlahBayar) <= 0) {
             event.preventDefault();
             alert('Masukkan jumlah transfer.');
+            return;
         }
+
+        // Hapus titik sebelum data dikirim ke Flask.
+        uangDiterima.value = uangDiterima.value.replace(/\./g, '');
+        jumlahBayar.value = jumlahBayar.value.replace(/\./g, '');
     });
 });
 </script>

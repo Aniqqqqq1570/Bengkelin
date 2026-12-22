@@ -30,14 +30,25 @@ from app.services.servis_service import (
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 
+
 # =====================================
 # DASHBOARD ADMIN
 # =====================================
 
 @admin_bp.route("/")
 def dashboard():
-    return render_template("admin/dashboard.html")
+    data_layanan = get_all_layanan()
+    data_booking = get_all_booking()
+    data_servis = get_all_servis()
 
+    return render_template(
+        "admin/dashboard.html",
+        jumlah_layanan=len(data_layanan),
+        jumlah_booking=len(data_booking),
+        jumlah_servis=len(data_servis),
+        booking_terbaru=data_booking[:5],
+        servis_terbaru=data_servis[:5]
+    )
 
 # =====================================
 # CRUD LAYANAN SERVIS
