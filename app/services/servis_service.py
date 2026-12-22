@@ -11,6 +11,7 @@ from app.models.servis import Servis
 from app.models.booking import Booking
 from app.models.mekanik import Mekanik
 
+
 # =====================================
 # MANAJEMEN LAYANAN SERVIS
 # =====================================
@@ -143,14 +144,45 @@ def get_servis_by_id(id_servis):
             k.warna,
             m.nama_mekanik,
             m.no_hp AS hp_mekanik,
-            m.spesialisasi
+            m.spesialisasi,
+
+            COALESCE((
+                SELECT SUM(ds.subtotal)
+                FROM detail_servis ds
+                WHERE ds.id_servis = s.id_servis
+            ), 0) AS total_biaya_jasa,
+
+            COALESCE((
+                SELECT SUM(ps.subtotal)
+                FROM penggunaan_sparepart ps
+                WHERE ps.id_servis = s.id_servis
+            ), 0) AS total_biaya_sparepart,
+
+            (
+                COALESCE((
+                    SELECT SUM(ds.subtotal)
+                    FROM detail_servis ds
+                    WHERE ds.id_servis = s.id_servis
+                ), 0)
+                +
+                COALESCE((
+                    SELECT SUM(ps.subtotal)
+                    FROM penggunaan_sparepart ps
+                    WHERE ps.id_servis = s.id_servis
+                ), 0)
+            ) AS total_tagihan
+
         FROM servis s
+
         JOIN pelanggan p
             ON s.id_pelanggan = p.id_pelanggan
+
         JOIN kendaraan k
             ON s.id_kendaraan = k.id_kendaraan
+
         LEFT JOIN mekanik m
             ON s.id_mekanik = m.id_mekanik
+
         WHERE s.id_servis = :id
     """)
 
@@ -309,18 +341,14 @@ def buat_servis_dari_booking(id_booking):
         booking
     )
 
-    # Periksa pesanan servis yang sudah ada
     servis_lama = Servis.query.filter_by(
         id_booking=id_booking
     ).first()
 
     if servis_lama is not None:
 
-        # Perbarui tanggal dan jam masuk
         servis_lama.tanggal_masuk = tanggal_masuk
 
-        # Kembalikan status jika sebelumnya dibatalkan,
-        # tetapi booking masih aktif.
         if servis_lama.status_servis == "Dibatalkan":
             servis_lama.status_servis = "Menunggu"
 
@@ -330,7 +358,6 @@ def buat_servis_dari_booking(id_booking):
 
         return servis_lama, False
 
-    # Buat pesanan servis baru
     servis = Servis(
         id_booking=booking.id_booking,
         id_pelanggan=booking.id_pelanggan,
@@ -348,17 +375,16 @@ def buat_servis_dari_booking(id_booking):
 
     return servis, True
 
+
 def buat_servis_dari_booking(id_booking, id_mekanik):
     booking = Booking.query.get_or_404(id_booking)
 
-    # Validasi status booking
     if booking.status_booking in ("Ditolak", "Dibatalkan"):
         raise ValueError(
             "Booking yang ditolak atau dibatalkan "
             "tidak dapat dibuat menjadi pesanan servis."
         )
 
-    # Validasi mekanik
     mekanik = Mekanik.query.filter_by(
         id_mekanik=id_mekanik,
         status_tersedia=True
@@ -371,7 +397,6 @@ def buat_servis_dari_booking(id_booking, id_mekanik):
 
     tanggal_masuk = _buat_tanggal_masuk_wib(booking)
 
-    # Periksa apakah booking sudah pernah dibuat menjadi servis
     servis_lama = Servis.query.filter_by(
         id_booking=id_booking
     ).first()
@@ -389,7 +414,6 @@ def buat_servis_dari_booking(id_booking, id_mekanik):
 
         return servis_lama, False
 
-    # Buat pesanan servis baru
     servis = Servis(
         id_booking=booking.id_booking,
         id_pelanggan=booking.id_pelanggan,

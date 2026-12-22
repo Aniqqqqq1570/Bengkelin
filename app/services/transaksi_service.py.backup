@@ -1,0 +1,220 @@
+from decimal import Decimal
+from datetime import datetime
+import random
+
+from app.extensions import db
+
+from app.models.transaksi import Transaksi
+from app.models.detail_transaksi import DetailTransaksi
+from app.models.detail_servis import DetailServis
+from app.models.penggunaan_sparepart import PenggunaanSparepart
+from app.models.servis import Servis
+from app.models.pembayaran import Pembayaran
+
+
+# =====================================
+# HITUNG TOTAL TAGIHAN
+# =====================================
+
+def hitung_total(biaya_jasa, biaya_sparepart=0):
+    biaya_jasa = Decimal(str(biaya_jasa or 0))
+    biaya_sparepart = Decimal(str(biaya_sparepart or 0))
+
+    return biaya_jasa + biaya_sparepart
+
+
+def hitung_grand_total(total_tagihan, diskon=0):
+    total_tagihan = Decimal(str(total_tagihan))
+    diskon = Decimal(str(diskon or 0))
+
+    if diskon < 0 or diskon > total_tagihan:
+        raise ValueError("Diskon tidak valid.")
+
+    return total_tagihan - diskon
+
+
+# =====================================
+# AMBIL SERVIS SELESAI BELUM TRANSAKSI
+# =====================================
+
+def ambil_servis_selesai_belum_transaksi():
+    return Servis.query.outerjoin(
+        Transaksi,
+        Servis.id_servis == Transaksi.id_servis
+    ).filter(
+        Servis.status_servis == "Selesai",
+        Transaksi.id_transaksi.is_(None)
+    ).order_by(
+        Servis.tanggal_masuk.desc()
+    ).all()
+
+
+# =====================================
+# BUAT TRANSAKSI
+# =====================================
+
+def buat_transaksi(id_servis, diskon=0):
+    servis = db.session.get(Servis, id_servis)
+
+    if not servis:
+        raise ValueError("Data servis tidak ditemukan.")
+
+    if servis.status_servis != "Selesai":
+        raise ValueError(
+            "Transaksi hanya bisa dibuat untuk servis yang selesai."
+        )
+
+    transaksi_lama = Transaksi.query.filter_by(
+        id_servis=id_servis
+    ).first()
+
+    if transaksi_lama:
+        raise ValueError("Transaksi untuk servis ini sudah tersedia.")
+
+    detail_jasa = DetailServis.query.filter_by(
+        id_servis=id_servis
+    ).all()
+
+    detail_sparepart = PenggunaanSparepart.query.filter_by(
+        id_servis=id_servis
+    ).all()
+
+    biaya_jasa = sum(
+        (Decimal(str(item.subtotal)) for item in detail_jasa),
+        Decimal("0")
+    )
+
+    biaya_sparepart = sum(
+        (Decimal(str(item.subtotal)) for item in detail_sparepart),
+        Decimal("0")
+    )
+
+    total = hitung_total(
+        biaya_jasa,
+        biaya_sparepart
+    )
+
+    grand_total = hitung_grand_total(
+        total,
+        diskon
+    )
+
+    kode = (
+        f"TRX-{datetime.now():%Y%m%d}-"
+        f"{random.randint(1000, 9999)}"
+    )
+
+    transaksi = Transaksi(
+        id_servis=id_servis,
+        kode_transaksi=kode,
+        total_tagihan=total,
+        diskon=Decimal(str(diskon)),
+        grand_total=grand_total,
+        status_pembayaran="Belum Dibayar"
+    )
+
+    try:
+        db.session.add(transaksi)
+        db.session.flush()
+
+        for item in detail_jasa:
+            db.session.add(
+                DetailTransaksi(
+                    id_transaksi=transaksi.id_transaksi,
+                    nama_item=item.nama_layanan,
+                    jenis_item="Layanan",
+                    jumlah=item.jumlah,
+                    harga_satuan=item.harga,
+                    subtotal=item.subtotal
+                )
+            )
+
+        for item in detail_sparepart:
+            db.session.add(
+                DetailTransaksi(
+                    id_transaksi=transaksi.id_transaksi,
+                    nama_item=item.sparepart.nama_sparepart,
+                    jenis_item="Sparepart",
+                    jumlah=item.jumlah,
+                    harga_satuan=item.harga_satuan,
+                    subtotal=item.subtotal
+                )
+            )
+
+        db.session.commit()
+
+        return transaksi
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+# =====================================
+# PROSES PEMBAYARAN TUNAI
+# =====================================
+
+def proses_pembayaran_tunai(id_transaksi, uang_diterima):
+    transaksi = db.session.get(
+        Transaksi,
+        id_transaksi
+    )
+
+    if not transaksi:
+        raise ValueError("Transaksi tidak ditemukan.")
+
+    if transaksi.status_pembayaran == "Lunas":
+        raise ValueError("Transaksi sudah lunas.")
+
+    uang_diterima = Decimal(str(uang_diterima))
+    tagihan = Decimal(str(transaksi.grand_total))
+
+    if uang_diterima <= 0:
+        raise ValueError(
+            "Uang pembayaran harus lebih dari nol."
+        )
+
+    if uang_diterima < tagihan:
+        raise ValueError(
+            "Uang yang diterima kurang dari tagihan."
+        )
+
+    kembalian = uang_diterima - tagihan
+
+    pembayaran = Pembayaran(
+        id_transaksi=id_transaksi,
+        jumlah_bayar=tagihan,
+        metode_pembayaran="Tunai",
+        status_pembayaran="Berhasil",
+        keterangan=(
+            f"Uang diterima: Rp{uang_diterima:,.0f}. "
+            f"Kembalian: Rp{kembalian:,.0f}."
+        )
+    )
+
+    try:
+        db.session.add(pembayaran)
+
+        transaksi.status_pembayaran = "Lunas"
+
+        db.session.commit()
+
+        return {
+            "pembayaran": pembayaran,
+            "uang_diterima": uang_diterima,
+            "kembalian": kembalian
+        }
+
+    except Exception:
+        db.session.rollback()
+        raise
+
+
+# =====================================
+# AMBIL SEMUA TRANSAKSI
+# =====================================
+
+def ambil_semua_transaksi():
+    return Transaksi.query.order_by(
+        Transaksi.tanggal_transaksi.desc()
+    ).all()

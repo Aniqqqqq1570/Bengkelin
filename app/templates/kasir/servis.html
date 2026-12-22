@@ -1,30 +1,106 @@
+
 {% extends "base.html" %}
 
-{% block content %}
+{% block full_title %}Data Servis — Bengkelin{% endblock %}
+{% block title %}Data Servis{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
 
-<div class="container mt-4">
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
 
-    <h2>Daftar Pesanan Servis</h2>
+{% block app_shell %}
 
-    <p class="text-muted">
-        Menampilkan seluruh data pesanan servis bengkel.
-    </p>
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('kasir.dashboard') }}">
+            Bengkelin
+        </a>
 
-    <div class="card shadow-sm mt-3">
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarKasir"
+                aria-controls="navbarKasir"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-        <div class="card-header fw-bold">
-            Data Pesanan Servis
+        <div class="collapse navbar-collapse" id="navbarKasir">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pelanggan') }}">
+                        Data Pelanggan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.kendaraan') }}">
+                        Data Kendaraan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('kasir.servis') }}">
+                        Data Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.transaksi') }}">
+                        Transaksi
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pembayaran') }}">
+                        Pembayaran
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
         </div>
+    </div>
+</nav>
 
-        <div class="card-body">
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Data Servis</p>
+                <h1>Daftar Pesanan Servis</h1>
+                <p class="text-secondary mb-0">
+                    Menampilkan seluruh data pesanan servis bengkel.
+                </p>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Daftar Pesanan Servis</h2>
+                    <p>Informasi servis dan status pengerjaan kendaraan pelanggan.</p>
+                </div>
+
+                <span class="text-secondary small">
+                    Total: {{ data_servis|length }} servis
+                </span>
+            </div>
 
             <div class="table-responsive">
-
-                <table class="table table-bordered table-hover">
-
-                    <thead class="table-dark">
+                <table class="table align-middle mb-0">
+                    <thead>
                         <tr>
-                            <th>No</th>
+                            <th>No.</th>
                             <th>ID Servis</th>
                             <th>Pelanggan</th>
                             <th>Kendaraan</th>
@@ -35,26 +111,28 @@
                     </thead>
 
                     <tbody>
-
                         {% for item in data_servis %}
-
                         <tr>
                             <td>{{ loop.index }}</td>
 
                             <td>{{ item.id_servis }}</td>
 
                             <td>
-                                <strong>
+                                <div class="fw-semibold">
                                     {{ item.nama_pelanggan }}
-                                </strong>
-                                <br>
-                                <small>{{ item.no_hp }}</small>
+                                </div>
+                                <small class="text-secondary">
+                                    {{ item.no_hp or '-' }}
+                                </small>
                             </td>
 
                             <td>
-                                {{ item.merk }} {{ item.tipe }}
-                                <br>
-                                <small>{{ item.nomor_polisi }}</small>
+                                <div class="fw-semibold">
+                                    {{ item.merk }} {{ item.tipe }}
+                                </div>
+                                <small class="text-secondary">
+                                    {{ item.nomor_polisi }}
+                                </small>
                             </td>
 
                             <td>
@@ -62,38 +140,36 @@
                             </td>
 
                             <td>
-                                {{ item.status_servis }}
+                                <span class="bk-status">
+                                    {{ item.status_servis or '-' }}
+                                </span>
                             </td>
 
                             <td>
                                 <a
                                     href="{{ url_for('kasir.detail_servis', id_servis=item.id_servis) }}"
-                                    class="btn btn-primary btn-sm"
-                                >
+                                    class="btn btn-primary btn-sm">
                                     Detail
                                 </a>
                             </td>
                         </tr>
-
                         {% else %}
-
                         <tr>
-                            <td colspan="7" class="text-center">
+                            <td colspan="7" class="text-center py-5 text-secondary">
+                                <i class="bi bi-tools fs-1 d-block mb-2"></i>
                                 Belum ada data pesanan servis.
                             </td>
                         </tr>
-
                         {% endfor %}
-
                     </tbody>
-
                 </table>
-
             </div>
+        </section>
 
-        </div>
     </div>
+</main>
 
-</div>
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
 
 {% endblock %}

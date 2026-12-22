@@ -1,131 +1,202 @@
 
 {% extends "base.html" %}
 
+{% block full_title %}Data Kendaraan — Bengkelin{% endblock %}
 {% block title %}Data Kendaraan{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
 
-{% block page_header %}
-<div class="mb-4">
-    <h1 class="h4 fw-bold mb-1">Data Kendaraan</h1>
-    <p class="text-secondary mb-0">
-        Lihat daftar kendaraan milik pelanggan Bengkelin.
-    </p>
-</div>
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 {% endblock %}
 
-{% block content %}
+{% block app_shell %}
 
-<div class="bk-dashboard-card">
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('kasir.dashboard') }}">
+            Bengkelin
+        </a>
 
-    <div class="bk-dashboard-card-header">
-        <div>
-            <h2 class="h6 fw-bold mb-1">Daftar Kendaraan</h2>
-            <p class="text-secondary small mb-0">
-                Total {{ kendaraan|length }} kendaraan terdaftar
-            </p>
-        </div>
-    </div>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarKasir"
+                aria-controls="navbarKasir"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-    <!-- Pencarian Kendaraan -->
-    <div class="p-3 border-bottom">
-        <form method="GET" action="{{ url_for('kasir.kendaraan') }}">
-            <div class="row g-2">
-
-                <div class="col-md-8">
-                    <input
-                        type="text"
-                        name="keyword"
-                        class="form-control"
-                        placeholder="Cari nomor polisi, merk, tipe, atau nama pelanggan..."
-                        value="{{ request.args.get('keyword', '') }}"
-                    >
-                </div>
-
-                <div class="col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search me-1"></i>
-                        Cari
-                    </button>
-
-                    <a href="{{ url_for('kasir.kendaraan') }}"
-                       class="btn btn-outline-secondary">
-                        Reset
+        <div class="collapse navbar-collapse" id="navbarKasir">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.dashboard') }}">
+                        Dashboard
                     </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pelanggan') }}">
+                        Data Pelanggan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('kasir.kendaraan') }}">
+                        Data Kendaraan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.servis') }}">
+                        Data Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.transaksi') }}">
+                        Transaksi
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pembayaran') }}">
+                        Pembayaran
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Data Kendaraan</p>
+                <h1>Daftar Kendaraan</h1>
+                <p class="text-secondary mb-0">
+                    Lihat daftar kendaraan milik pelanggan Bengkelin.
+                </p>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Daftar Kendaraan</h2>
+                    <p>Informasi kendaraan yang terdaftar di Bengkelin.</p>
                 </div>
 
+                <span class="text-secondary small">
+                    Total {{ kendaraan|length }} kendaraan terdaftar
+                </span>
             </div>
-        </form>
-    </div>
 
-    <!-- Tabel Kendaraan -->
-    <div class="table-responsive">
-        {% if kendaraan %}
-        <table class="table bk-dashboard-table align-middle mb-0">
-            <thead>
-                <tr>
-                    <th>No.</th>
-                    <th>Nomor Polisi</th>
-                    <th>Merk</th>
-                    <th>Tipe</th>
-                    <th>Tahun</th>
-                    <th>Warna</th>
-                    <th>Nama Pemilik</th>
-                    <th>Nomor HP</th>
-                </tr>
-            </thead>
+            <div class="p-3 border-bottom">
+                <form method="GET" action="{{ url_for('kasir.kendaraan') }}">
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <input
+                                type="text"
+                                name="keyword"
+                                class="form-control"
+                                placeholder="Cari nomor polisi, merk, tipe, atau nama pelanggan..."
+                                value="{{ request.args.get('keyword', '') }}"
+                            >
+                        </div>
 
-            <tbody>
-                {% for item in kendaraan %}
-                <tr>
-                    <td>{{ loop.index }}</td>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-1"></i>
+                                Cari
+                            </button>
 
-                    <td class="fw-semibold">
-                        {{ item.nomor_polisi }}
-                    </td>
+                            <a href="{{ url_for('kasir.kendaraan') }}"
+                               class="btn btn-outline-secondary">
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
 
-                    <td>{{ item.merk }}</td>
+            <div class="table-responsive">
+                {% if kendaraan %}
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nomor Polisi</th>
+                            <th>Merk</th>
+                            <th>Tipe</th>
+                            <th>Tahun</th>
+                            <th>Warna</th>
+                            <th>Nama Pemilik</th>
+                            <th>Nomor HP</th>
+                        </tr>
+                    </thead>
 
-                    <td>{{ item.tipe }}</td>
+                    <tbody>
+                        {% for item in kendaraan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
 
-                    <td>{{ item.tahun or '-' }}</td>
+                            <td class="fw-semibold">
+                                {{ item.nomor_polisi }}
+                            </td>
 
-                    <td>{{ item.warna or '-' }}</td>
+                            <td>{{ item.merk }}</td>
+                            <td>{{ item.tipe }}</td>
+                            <td>{{ item.tahun or '-' }}</td>
+                            <td>{{ item.warna or '-' }}</td>
 
-                    <td>
-                        {{ item.pelanggan.nama_pelanggan if item.pelanggan else '-' }}
-                    </td>
+                            <td>
+                                {{ item.pelanggan.nama_pelanggan if item.pelanggan else '-' }}
+                            </td>
 
-                    <td>
-                        {{ item.pelanggan.no_hp if item.pelanggan else '-' }}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                            <td>
+                                {{ item.pelanggan.no_hp if item.pelanggan else '-' }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
 
-        {% else %}
-        <div class="bk-empty-state">
-            <i class="bi bi-car-front"></i>
-            <h3>Data Kendaraan Tidak Ditemukan</h3>
-            <p>
-                {% if request.args.get('keyword') %}
-                    Tidak ada kendaraan yang sesuai dengan pencarian.
                 {% else %}
-                    Data kendaraan belum tersedia.
+                <div class="text-center py-5">
+                    <i class="bi bi-car-front fs-1 text-secondary"></i>
+
+                    <h3 class="h6 fw-bold mt-3">
+                        Data Kendaraan Tidak Ditemukan
+                    </h3>
+
+                    <p class="text-secondary">
+                        {% if request.args.get('keyword') %}
+                            Tidak ada kendaraan yang sesuai dengan pencarian.
+                        {% else %}
+                            Data kendaraan belum tersedia.
+                        {% endif %}
+                    </p>
+
+                    {% if request.args.get('keyword') %}
+                    <a href="{{ url_for('kasir.kendaraan') }}"
+                       class="btn btn-outline-secondary btn-sm">
+                        Reset Pencarian
+                    </a>
+                    {% endif %}
+                </div>
                 {% endif %}
-            </p>
+            </div>
+        </section>
 
-            {% if request.args.get('keyword') %}
-            <a href="{{ url_for('kasir.kendaraan') }}"
-               class="btn btn-outline-secondary btn-sm">
-                Reset Pencarian
-            </a>
-            {% endif %}
-        </div>
-        {% endif %}
     </div>
+</main>
 
-</div>
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
 
-{% endfor %}
-
-
+{% endblock %}

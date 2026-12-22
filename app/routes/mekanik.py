@@ -20,6 +20,7 @@ from app.models.pelanggan import Pelanggan
 from app.models.sparepart import Sparepart
 from app.models.penggunaan_sparepart import PenggunaanSparepart
 from app.utils.decorators import role_required
+from app.services.sparepart_service import tambah_penggunaan_sparepart
 
 
 mekanik_bp = Blueprint("mekanik", __name__, url_prefix="/mekanik")
@@ -27,7 +28,9 @@ mekanik_bp = Blueprint("mekanik", __name__, url_prefix="/mekanik")
 
 def get_mekanik_login():
     """Mengambil data mekanik berdasarkan akun yang sedang login."""
-    return Mekanik.query.filter_by(id_user=current_user.id_user).first()
+    return Mekanik.query.filter_by(
+        id_user=current_user.id_user
+    ).first()
 
 
 def get_tugas_mekanik(id_servis):
@@ -69,7 +72,9 @@ def dashboard():
         flash("Data mekanik belum terhubung dengan akun ini.", "danger")
         return redirect(url_for("auth.login"))
 
-    query = Servis.query.filter_by(id_mekanik=mekanik.id_mekanik)
+    query = Servis.query.filter_by(
+        id_mekanik=mekanik.id_mekanik
+    )
 
     total_tugas = query.count()
 
@@ -116,7 +121,9 @@ def tugas_servis():
         flash("Data mekanik belum terhubung dengan akun ini.", "danger")
         return redirect(url_for("auth.login"))
 
-    query = Servis.query.filter_by(id_mekanik=mekanik.id_mekanik)
+    query = Servis.query.filter_by(
+        id_mekanik=mekanik.id_mekanik
+    )
 
     status = request.args.get("status", "").strip()
 
@@ -162,10 +169,8 @@ def detail_servis(id_servis):
 
     if request.method == "POST":
 
-        # Ambil aksi dari form
         aksi = request.form.get("aksi", "").strip()
 
-        # Jika aksi tidak terkirim, kenali berdasarkan data form
         if not aksi:
             if "kondisi_kendaraan" in request.form:
                 aksi = "simpan_hasil"
@@ -176,22 +181,33 @@ def detail_servis(id_servis):
             elif "status_servis" in request.form:
                 aksi = "ubah_status"
 
-        # DEBUG: tampilkan data form di terminal
         print("DATA FORM:", request.form.to_dict())
         print("AKSI DITERIMA:", repr(aksi))
 
         # -------------------------------------------------
         # SIMPAN HASIL PEMERIKSAAN
         # -------------------------------------------------
+
         if aksi == "simpan_hasil":
-            kondisi = request.form.get("kondisi_kendaraan", "").strip()
-            hasil = request.form.get("hasil_pengerjaan", "").strip()
-            catatan = request.form.get("catatan", "").strip()
+            kondisi = request.form.get(
+                "kondisi_kendaraan", ""
+            ).strip()
+
+            hasil = request.form.get(
+                "hasil_pengerjaan", ""
+            ).strip()
+
+            catatan = request.form.get(
+                "catatan", ""
+            ).strip()
 
             if not kondisi:
                 flash("Kondisi kendaraan wajib diisi.", "warning")
                 return redirect(
-                    url_for("mekanik.detail_servis", id_servis=id_servis)
+                    url_for(
+                        "mekanik.detail_servis",
+                        id_servis=id_servis
+                    )
                 )
 
             servis.kondisi_kendaraan = kondisi
@@ -200,88 +216,65 @@ def detail_servis(id_servis):
 
             try:
                 db.session.commit()
-                flash("Hasil pemeriksaan berhasil disimpan.", "success")
+                flash(
+                    "Hasil pemeriksaan berhasil disimpan.",
+                    "success"
+                )
 
             except Exception as e:
                 db.session.rollback()
                 print("ERROR SIMPAN HASIL:", str(e))
-                flash("Gagal menyimpan hasil pemeriksaan.", "danger")
+                flash(
+                    "Gagal menyimpan hasil pemeriksaan.",
+                    "danger"
+                )
 
         # -------------------------------------------------
         # TAMBAH PENGGUNAAN SPAREPART
         # -------------------------------------------------
+
         elif aksi == "tambah_sparepart":
             try:
-                id_sparepart = int(request.form.get("id_sparepart", "0"))
-                jumlah = int(request.form.get("jumlah", "0"))
-
-                if jumlah <= 0:
-                    raise ValueError
-
-                sparepart = (
-                    Sparepart.query
-                    .filter_by(
-                        id_sparepart=id_sparepart,
-                        status_aktif=True
-                    )
-                    .with_for_update()
-                    .first()
+                id_sparepart = int(
+                    request.form.get("id_sparepart", "0")
                 )
 
-                if not sparepart:
-                    flash(
-                        "Sparepart tidak ditemukan atau tidak aktif.",
-                        "danger"
-                    )
-                    return redirect(
-                        url_for("mekanik.detail_servis", id_servis=id_servis)
-                    )
+                jumlah = int(
+                    request.form.get("jumlah", "0")
+                )
 
-                if sparepart.stok < jumlah:
-                    flash(
-                        f"Stok {sparepart.nama_sparepart} tidak mencukupi. "
-                        f"Stok tersedia: {sparepart.stok}.",
-                        "warning"
-                    )
-                    return redirect(
-                        url_for("mekanik.detail_servis", id_servis=id_servis)
-                    )
-
-                harga = sparepart.harga_jual
-                subtotal = harga * jumlah
-
-                penggunaan = PenggunaanSparepart(
+                penggunaan = tambah_penggunaan_sparepart(
                     id_servis=servis.id_servis,
-                    id_sparepart=sparepart.id_sparepart,
-                    jumlah=jumlah,
-                    harga_satuan=harga,
-                    subtotal=subtotal
+                    id_sparepart=id_sparepart,
+                    jumlah=jumlah
                 )
 
-                sparepart.stok -= jumlah
-
-                db.session.add(penggunaan)
-                db.session.commit()
-
-                flash("Penggunaan sparepart berhasil dicatat.", "success")
-
-            except (ValueError, TypeError):
-                db.session.rollback()
                 flash(
-                    "Jumlah atau sparepart yang dipilih tidak valid.",
-                    "warning"
+                    "Sparepart berhasil ditambahkan. "
+                    f"Subtotal: Rp{penggunaan.subtotal:,.0f}",
+                    "success"
                 )
+
+            except ValueError as e:
+                db.session.rollback()
+                flash(str(e), "warning")
 
             except Exception as e:
                 db.session.rollback()
                 print("ERROR TAMBAH SPAREPART:", str(e))
-                flash("Gagal mencatat penggunaan sparepart.", "danger")
+                flash(
+                    "Gagal mencatat penggunaan sparepart.",
+                    "danger"
+                )
 
         # -------------------------------------------------
         # UBAH STATUS SERVIS
         # -------------------------------------------------
+
         elif aksi == "ubah_status":
-            status_baru = request.form.get("status_servis", "").strip()
+            status_baru = request.form.get(
+                "status_servis", ""
+            ).strip()
 
             status_diizinkan = [
                 "Menunggu",
@@ -292,16 +285,25 @@ def detail_servis(id_servis):
             if status_baru not in status_diizinkan:
                 flash("Status servis tidak valid.", "danger")
                 return redirect(
-                    url_for("mekanik.detail_servis", id_servis=id_servis)
+                    url_for(
+                        "mekanik.detail_servis",
+                        id_servis=id_servis
+                    )
                 )
 
-            if servis.status_servis in ["Sudah Diambil", "Dibatalkan"]:
+            if servis.status_servis in [
+                "Sudah Diambil",
+                "Dibatalkan"
+            ]:
                 flash(
                     "Status servis ini tidak dapat diubah lagi.",
                     "warning"
                 )
                 return redirect(
-                    url_for("mekanik.detail_servis", id_servis=id_servis)
+                    url_for(
+                        "mekanik.detail_servis",
+                        id_servis=id_servis
+                    )
                 )
 
             servis.status_servis = status_baru
@@ -313,23 +315,36 @@ def detail_servis(id_servis):
 
             try:
                 db.session.commit()
-                flash("Status servis berhasil diperbarui.", "success")
+                flash(
+                    "Status servis berhasil diperbarui.",
+                    "success"
+                )
 
             except Exception as e:
                 db.session.rollback()
                 print("ERROR UBAH STATUS:", str(e))
-                flash("Gagal memperbarui status servis.", "danger")
+                flash(
+                    "Gagal memperbarui status servis.",
+                    "danger"
+                )
 
         else:
-            flash("Tindakan tidak dikenali. Silakan periksa form yang dikirim.", "danger")
+            flash(
+                "Tindakan tidak dikenali. Silakan periksa form yang dikirim.",
+                "danger"
+            )
 
         return redirect(
-            url_for("mekanik.detail_servis", id_servis=id_servis)
+            url_for(
+                "mekanik.detail_servis",
+                id_servis=id_servis
+            )
         )
 
     # -----------------------------------------------------
     # DAFTAR SPAREPART AKTIF
     # -----------------------------------------------------
+
     daftar_sparepart = (
         Sparepart.query
         .filter_by(status_aktif=True)
@@ -340,10 +355,13 @@ def detail_servis(id_servis):
     # -----------------------------------------------------
     # RIWAYAT PENGGUNAAN SPAREPART
     # -----------------------------------------------------
+
     penggunaan_data = (
         PenggunaanSparepart.query
         .filter_by(id_servis=servis.id_servis)
-        .order_by(PenggunaanSparepart.tanggal_penggunaan.asc())
+        .order_by(
+            PenggunaanSparepart.tanggal_penggunaan.asc()
+        )
         .all()
     )
 
@@ -386,26 +404,45 @@ def riwayat():
         Servis.status_servis.in_(["Selesai", "Sudah Diambil"])
     )
 
-    tanggal_mulai = request.args.get("tanggal_mulai", "").strip()
-    tanggal_akhir = request.args.get("tanggal_akhir", "").strip()
+    tanggal_mulai = request.args.get(
+        "tanggal_mulai", ""
+    ).strip()
+
+    tanggal_akhir = request.args.get(
+        "tanggal_akhir", ""
+    ).strip()
 
     if tanggal_mulai:
         try:
-            tanggal = datetime.strptime(tanggal_mulai, "%Y-%m-%d").date()
+            tanggal = datetime.strptime(
+                tanggal_mulai, "%Y-%m-%d"
+            ).date()
+
             query = query.filter(
                 db.func.date(Servis.tanggal_selesai) >= tanggal
             )
+
         except ValueError:
-            flash("Format tanggal mulai tidak valid.", "warning")
+            flash(
+                "Format tanggal mulai tidak valid.",
+                "warning"
+            )
 
     if tanggal_akhir:
         try:
-            tanggal = datetime.strptime(tanggal_akhir, "%Y-%m-%d").date()
+            tanggal = datetime.strptime(
+                tanggal_akhir, "%Y-%m-%d"
+            ).date()
+
             query = query.filter(
                 db.func.date(Servis.tanggal_selesai) <= tanggal
             )
+
         except ValueError:
-            flash("Format tanggal akhir tidak valid.", "warning")
+            flash(
+                "Format tanggal akhir tidak valid.",
+                "warning"
+            )
 
     daftar_riwayat = (
         query

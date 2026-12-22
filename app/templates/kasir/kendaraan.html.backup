@@ -1,0 +1,131 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Kendaraan{% endblock %}
+
+{% block page_header %}
+<div class="mb-4">
+    <h1 class="h4 fw-bold mb-1">Data Kendaraan</h1>
+    <p class="text-secondary mb-0">
+        Lihat daftar kendaraan milik pelanggan Bengkelin.
+    </p>
+</div>
+{% endblock %}
+
+{% block content %}
+
+<div class="bk-dashboard-card">
+
+    <div class="bk-dashboard-card-header">
+        <div>
+            <h2 class="h6 fw-bold mb-1">Daftar Kendaraan</h2>
+            <p class="text-secondary small mb-0">
+                Total {{ kendaraan|length }} kendaraan terdaftar
+            </p>
+        </div>
+    </div>
+
+    <!-- Pencarian Kendaraan -->
+    <div class="p-3 border-bottom">
+        <form method="GET" action="{{ url_for('kasir.kendaraan') }}">
+            <div class="row g-2">
+
+                <div class="col-md-8">
+                    <input
+                        type="text"
+                        name="keyword"
+                        class="form-control"
+                        placeholder="Cari nomor polisi, merk, tipe, atau nama pelanggan..."
+                        value="{{ request.args.get('keyword', '') }}"
+                    >
+                </div>
+
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search me-1"></i>
+                        Cari
+                    </button>
+
+                    <a href="{{ url_for('kasir.kendaraan') }}"
+                       class="btn btn-outline-secondary">
+                        Reset
+                    </a>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabel Kendaraan -->
+    <div class="table-responsive">
+        {% if kendaraan %}
+        <table class="table bk-dashboard-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nomor Polisi</th>
+                    <th>Merk</th>
+                    <th>Tipe</th>
+                    <th>Tahun</th>
+                    <th>Warna</th>
+                    <th>Nama Pemilik</th>
+                    <th>Nomor HP</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in kendaraan %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td class="fw-semibold">
+                        {{ item.nomor_polisi }}
+                    </td>
+
+                    <td>{{ item.merk }}</td>
+
+                    <td>{{ item.tipe }}</td>
+
+                    <td>{{ item.tahun or '-' }}</td>
+
+                    <td>{{ item.warna or '-' }}</td>
+
+                    <td>
+                        {{ item.pelanggan.nama_pelanggan if item.pelanggan else '-' }}
+                    </td>
+
+                    <td>
+                        {{ item.pelanggan.no_hp if item.pelanggan else '-' }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+        <div class="bk-empty-state">
+            <i class="bi bi-car-front"></i>
+            <h3>Data Kendaraan Tidak Ditemukan</h3>
+            <p>
+                {% if request.args.get('keyword') %}
+                    Tidak ada kendaraan yang sesuai dengan pencarian.
+                {% else %}
+                    Data kendaraan belum tersedia.
+                {% endif %}
+            </p>
+
+            {% if request.args.get('keyword') %}
+            <a href="{{ url_for('kasir.kendaraan') }}"
+               class="btn btn-outline-secondary btn-sm">
+                Reset Pencarian
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+{% endfor %}
+
+

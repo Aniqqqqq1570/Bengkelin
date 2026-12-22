@@ -1,107 +1,172 @@
 
 {% extends "base.html" %}
 
+{% block full_title %}Data Pelanggan — Bengkelin{% endblock %}
 {% block title %}Data Pelanggan{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
 
-{% block page_header %}
-<div class="mb-4">
-    <h1 class="h4 fw-bold mb-1">Data Pelanggan</h1>
-    <p class="text-secondary mb-0">
-        Lihat informasi pelanggan yang terdaftar di Bengkelin.
-    </p>
-</div>
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
 {% endblock %}
 
-{% block content %}
-<div class="card border-0 shadow-sm">
+{% block app_shell %}
 
-    <div class="card-header bg-white py-3">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <h2 class="h6 fw-bold mb-0">Daftar Pelanggan</h2>
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('kasir.dashboard') }}">
+            Bengkelin
+        </a>
 
-            <span class="text-secondary small">
-                Total: {{ pelanggan|length }} pelanggan
-            </span>
-        </div>
-    </div>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarKasir"
+                aria-controls="navbarKasir"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-    <div class="card-body border-bottom">
-        <form method="GET" action="{{ url_for('kasir.pelanggan') }}">
-            <div class="row g-2">
-                <div class="col-md-8">
-                    <input
-                        type="text"
-                        name="keyword"
-                        class="form-control"
-                        placeholder="Cari nama, email, atau nomor HP..."
-                        value="{{ request.args.get('keyword', '') }}"
-                    >
-                </div>
-
-                <div class="col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-search me-1"></i>
-                        Cari
-                    </button>
-
-                    <a href="{{ url_for('kasir.pelanggan') }}"
-                       class="btn btn-outline-secondary">
-                        Reset
+        <div class="collapse navbar-collapse" id="navbarKasir">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.dashboard') }}">
+                        Dashboard
                     </a>
-                </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('kasir.pelanggan') }}">
+                        Data Pelanggan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.kendaraan') }}">
+                        Data Kendaraan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.servis') }}">
+                        Data Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.transaksi') }}">
+                        Transaksi
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pembayaran') }}">
+                        Pembayaran
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Data Pelanggan</p>
+                <h1>Daftar Pelanggan</h1>
+                <p class="text-secondary mb-0">
+                    Lihat informasi pelanggan yang terdaftar di Bengkelin.
+                </p>
             </div>
-        </form>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Daftar Pelanggan</h2>
+                    <p>Informasi seluruh pelanggan yang terdaftar.</p>
+                </div>
+
+                <span class="text-secondary small">
+                    Total: {{ pelanggan|length }} pelanggan
+                </span>
+            </div>
+
+            <div class="p-3 border-bottom">
+                <form method="GET" action="{{ url_for('kasir.pelanggan') }}">
+                    <div class="row g-2">
+                        <div class="col-md-8">
+                            <input
+                                type="text"
+                                name="keyword"
+                                class="form-control"
+                                placeholder="Cari nama, email, atau nomor HP..."
+                                value="{{ request.args.get('keyword', '') }}"
+                            >
+                        </div>
+
+                        <div class="col-md-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search me-1"></i> Cari
+                            </button>
+
+                            <a href="{{ url_for('kasir.pelanggan') }}"
+                               class="btn btn-outline-secondary">
+                                Reset
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama Pelanggan</th>
+                            <th>Email</th>
+                            <th>Nomor HP</th>
+                            <th>Alamat</th>
+                            <th>Kendaraan</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in pelanggan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td class="fw-semibold">
+                                {{ item.nama_pelanggan }}
+                            </td>
+                            <td>
+                                {{ item.user.email if item.user else '-' }}
+                            </td>
+                            <td>{{ item.no_hp or '-' }}</td>
+                            <td>{{ item.alamat or '-' }}</td>
+                            <td>{{ item.kendaraan|length }} kendaraan</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-secondary">
+                                <i class="bi bi-people fs-1 d-block mb-2"></i>
+                                Data pelanggan belum tersedia.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
     </div>
+</main>
 
-    <div class="card-body p-0">
-        {% if pelanggan %}
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>No.</th>
-                        <th>Nama Pelanggan</th>
-                        <th>Email</th>
-                        <th>Nomor HP</th>
-                        <th>Alamat</th>
-                        <th>Kendaraan</th>
-                    </tr>
-                </thead>
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
 
-                <tbody>
-                    {% for item in pelanggan %}
-                    <tr>
-                        <td>{{ loop.index }}</td>
-
-                        <td class="fw-semibold">
-                            {{ item.nama_pelanggan }}
-                        </td>
-
-                        <td>
-                            {{ item.user.email if item.user else '-' }}
-                        </td>
-
-                        <td>{{ item.no_hp or '-' }}</td>
-
-                        <td>{{ item.alamat or '-' }}</td>
-
-                        <td>
-                            {{ item.kendaraan|length }} kendaraan
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div class="text-center py-5">
-            <i class="bi bi-people fs-1 text-secondary"></i>
-            <p class="text-secondary mt-2 mb-0">
-                Data pelanggan belum tersedia.
-            </p>
-        </div>
-        {% endif %}
-    </div>
-
-</div>
 {% endblock %}

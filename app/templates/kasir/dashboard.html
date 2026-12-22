@@ -1,1 +1,211 @@
 ﻿
+{% extends "base.html" %}
+
+{% block full_title %}Dashboard Kasir — Bengkelin{% endblock %}
+{% block title %}Dashboard Kasir{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+{% set nama_kasir = current_user.nama or current_user.nama_lengkap or current_user.username or 'Kasir' %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('kasir.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarKasir"
+                aria-controls="navbarKasir"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarKasir">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('kasir.dashboard') }}">
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pelanggan') }}">
+                        Data Pelanggan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.kendaraan') }}">
+                        Data Kendaraan
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.servis') }}">
+                        Data Servis
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.transaksi') }}">
+                        Transaksi
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pembayaran') }}">
+                        Pembayaran
+                    </a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Dashboard Kasir</p>
+                <h1>Selamat datang, {{ nama_kasir }}.</h1>
+                <p class="text-secondary mb-0">
+                    Kelola data pelanggan, kendaraan, transaksi, dan pembayaran servis bengkel.
+                </p>
+            </div>
+
+            <a href="{{ url_for('kasir.transaksi') }}" class="btn btn-primary px-4">
+                Kelola Transaksi
+            </a>
+        </section>
+
+        <section class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="bk-pelanggan-stat">
+                    <p>Data Pelanggan</p>
+                    <h2>{{ jumlah_pelanggan|default(0) }}</h2>
+                    <a href="{{ url_for('kasir.pelanggan') }}">Lihat pelanggan</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="bk-pelanggan-stat">
+                    <p>Data Kendaraan</p>
+                    <h2>{{ jumlah_kendaraan|default(0) }}</h2>
+                    <a href="{{ url_for('kasir.kendaraan') }}">Lihat kendaraan</a>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="bk-pelanggan-stat">
+                    <p>Jumlah Transaksi</p>
+                    <h2>{{ jumlah_transaksi|default(0) }}</h2>
+                    <a href="{{ url_for('kasir.transaksi') }}">Lihat transaksi</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel mb-4">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Transaksi Terbaru</h2>
+                    <p>Daftar transaksi servis yang telah dibuat.</p>
+                </div>
+                <a href="{{ url_for('kasir.transaksi') }}">Lihat semua</a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kode Transaksi</th>
+                            <th>Pelanggan</th>
+                            <th>Tanggal</th>
+                            <th>Total Tagihan</th>
+                            <th>Status Pembayaran</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in transaksi_terbaru|default([]) %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ item.kode_transaksi }}
+                            </td>
+                            <td>
+                                {{ item.servis.pelanggan.nama_pelanggan if item.servis and item.servis.pelanggan else '-' }}
+                            </td>
+                            <td>
+                                {{ item.tanggal_transaksi.strftime('%d-%m-%Y') if item.tanggal_transaksi else '-' }}
+                            </td>
+                            <td>
+                                Rp {{ "{:,.0f}".format(item.grand_total or 0).replace(",", ".") }}
+                            </td>
+                            <td>
+                                <span class="bk-status">
+                                    {{ item.status_pembayaran or '-' }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                Belum ada transaksi.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Menu Operasional</h2>
+                    <p>Akses fitur yang digunakan dalam aktivitas kasir.</p>
+                </div>
+            </div>
+
+            <div class="p-3">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('kasir.servis') }}"
+                           class="bk-detail-link">
+                            Data Servis
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('kasir.transaksi') }}"
+                           class="bk-detail-link">
+                            Transaksi Servis
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('kasir.pembayaran') }}"
+                           class="bk-detail-link">
+                            Pembayaran
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}
+    

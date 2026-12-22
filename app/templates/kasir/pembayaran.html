@@ -1,1 +1,326 @@
 ﻿
+{% extends "base.html" %}
+
+{% block full_title %}Pembayaran — Bengkelin{% endblock %}
+{% block title %}Pembayaran{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block app_shell %}
+
+{% set nama_kasir = current_user.nama or current_user.nama_lengkap or current_user.username or 'Kasir' %}
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top bk-pelanggan-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold text-dark" href="{{ url_for('kasir.dashboard') }}">
+            Bengkelin
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarKasir"
+                aria-controls="navbarKasir"
+                aria-expanded="false"
+                aria-label="Buka navigasi">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarKasir">
+            <ul class="navbar-nav mx-auto my-2 my-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.dashboard') }}">Dashboard</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.pelanggan') }}">Data Pelanggan</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.kendaraan') }}">Data Kendaraan</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.servis') }}">Data Servis</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('kasir.transaksi') }}">Transaksi</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="{{ url_for('kasir.pembayaran') }}">Pembayaran</a>
+                </li>
+            </ul>
+
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <button type="submit" class="btn btn-outline-danger btn-sm px-3">
+                    Keluar
+                </button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4 py-lg-5">
+
+        {% include 'components/flash.html' %}
+
+        <section class="bk-pelanggan-heading">
+            <div>
+                <p class="text-secondary small mb-1">Menu Kasir</p>
+                <h1>Pembayaran</h1>
+                <p class="text-secondary mb-0">
+                    Catat pembayaran transaksi servis secara tunai maupun transfer.
+                </p>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel mb-4">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Daftar Tagihan</h2>
+                    <p>Transaksi yang masih memiliki sisa tagihan.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Kode Transaksi</th>
+                            <th>Pelanggan</th>
+                            <th>Total Tagihan</th>
+                            <th>Sudah Dibayar</th>
+                            <th>Sisa Tagihan</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in transaksi|default([]) %}
+                            {% set ringkasan = ringkasan_pembayaran.get(item.id_transaksi, {}) %}
+                            {% set total_dibayar = ringkasan.get('total_dibayar', 0) %}
+                            {% set sisa_tagihan = ringkasan.get('sisa_tagihan', item.grand_total) %}
+
+                            {% if sisa_tagihan > 0 %}
+                            <tr>
+                                <td class="fw-semibold">{{ item.kode_transaksi }}</td>
+                                <td>
+                                    {{ item.servis.pelanggan.nama_pelanggan if item.servis and item.servis.pelanggan else '-' }}
+                                </td>
+                                <td>
+                                    Rp {{ "{:,.0f}".format(item.grand_total or 0).replace(",", ".") }}
+                                </td>
+                                <td>
+                                    Rp {{ "{:,.0f}".format(total_dibayar or 0).replace(",", ".") }}
+                                </td>
+                                <td class="fw-semibold">
+                                    Rp {{ "{:,.0f}".format(sisa_tagihan or 0).replace(",", ".") }}
+                                </td>
+                                <td>
+                                    <span class="bk-status">
+                                        {{ item.status_pembayaran }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                Belum ada transaksi.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel mb-4">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Catat Pembayaran</h2>
+                    <p>Pilih transaksi dan masukkan informasi pembayaran pelanggan.</p>
+                </div>
+            </div>
+
+            <div class="p-3">
+                <form method="POST" id="formPembayaran">
+
+                    <div class="mb-3">
+                        <label for="id_transaksi" class="form-label fw-semibold">
+                            Pilih Transaksi
+                        </label>
+
+                        <select name="id_transaksi" id="id_transaksi"
+                                class="form-select" required>
+                            <option value="">-- Pilih transaksi --</option>
+                            {% for item in transaksi|default([]) %}
+                                {% set ringkasan = ringkasan_pembayaran.get(item.id_transaksi, {}) %}
+                                {% set sisa_tagihan = ringkasan.get('sisa_tagihan', item.grand_total) %}
+
+                                {% if sisa_tagihan > 0 %}
+                                <option value="{{ item.id_transaksi }}">
+                                    {{ item.kode_transaksi }} -
+                                    {{ item.servis.pelanggan.nama_pelanggan if item.servis and item.servis.pelanggan else 'Pelanggan' }}
+                                    (Sisa Rp {{ "{:,.0f}".format(sisa_tagihan).replace(",", ".") }})
+                                </option>
+                                {% endif %}
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="metode_pembayaran" class="form-label fw-semibold">
+                            Metode Pembayaran
+                        </label>
+
+                        <select name="metode_pembayaran" id="metode_pembayaran"
+                                class="form-select" required>
+                            <option value="">-- Pilih metode pembayaran --</option>
+                            <option value="Tunai">Tunai</option>
+                            <option value="Transfer">Transfer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3" id="bagianTunai" style="display: none;">
+                        <label for="uang_diterima" class="form-label fw-semibold">
+                            Uang Diterima
+                        </label>
+                        <input type="number" name="uang_diterima"
+                               id="uang_diterima" class="form-control"
+                               min="1" step="1"
+                               placeholder="Masukkan jumlah uang diterima">
+                        <small class="text-secondary">
+                            Jika uang diterima melebihi tagihan, sistem akan menghitung kembalian.
+                        </small>
+                    </div>
+
+                    <div class="mb-3" id="bagianTransfer" style="display: none;">
+                        <label for="jumlah_bayar" class="form-label fw-semibold">
+                            Jumlah Transfer
+                        </label>
+                        <input type="number" name="jumlah_bayar"
+                               id="jumlah_bayar" class="form-control"
+                               min="1" step="1"
+                               placeholder="Masukkan jumlah transfer">
+
+                        <label for="keterangan" class="form-label fw-semibold mt-3">
+                            Keterangan Transfer
+                        </label>
+                        <textarea name="keterangan" id="keterangan"
+                                  class="form-control" rows="3"
+                                  placeholder="Contoh: Transfer melalui BCA"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4">
+                        Simpan Pembayaran
+                    </button>
+
+                </form>
+            </div>
+        </section>
+
+        <section class="bk-pelanggan-panel">
+            <div class="bk-pelanggan-panel-heading">
+                <div>
+                    <h2>Riwayat Pembayaran</h2>
+                    <p>Daftar pembayaran yang telah dicatat oleh kasir.</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Kode Transaksi</th>
+                            <th>Jumlah Bayar</th>
+                            <th>Metode</th>
+                            <th>Status</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in pembayaran|default([]) %}
+                        <tr>
+                            <td>
+                                {{ item.tanggal_pembayaran.strftime('%d-%m-%Y %H:%M') if item.tanggal_pembayaran else '-' }}
+                            </td>
+                            <td class="fw-semibold">
+                                {{ item.transaksi.kode_transaksi if item.transaksi else '-' }}
+                            </td>
+                            <td>
+                                Rp {{ "{:,.0f}".format(item.jumlah_bayar or 0).replace(",", ".") }}
+                            </td>
+                            <td>{{ item.metode_pembayaran }}</td>
+                            <td>
+                                <span class="bk-status">
+                                    {{ item.status_pembayaran }}
+                                </span>
+                            </td>
+                            <td>{{ item.keterangan or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                Belum ada riwayat pembayaran.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+{% set footer_mode = 'dashboard' %}
+{% include 'components/footer.html' %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const metode = document.getElementById('metode_pembayaran');
+    const bagianTunai = document.getElementById('bagianTunai');
+    const bagianTransfer = document.getElementById('bagianTransfer');
+    const form = document.getElementById('formPembayaran');
+
+    const uangDiterima = document.getElementById('uang_diterima');
+    const jumlahBayar = document.getElementById('jumlah_bayar');
+
+    function aturMetodePembayaran() {
+        const pilihan = metode.value;
+
+        bagianTunai.style.display = pilihan === 'Tunai' ? 'block' : 'none';
+        bagianTransfer.style.display = pilihan === 'Transfer' ? 'block' : 'none';
+
+        uangDiterima.required = pilihan === 'Tunai';
+        jumlahBayar.required = pilihan === 'Transfer';
+    }
+
+    metode.addEventListener('change', aturMetodePembayaran);
+
+    form.addEventListener('submit', function (event) {
+        const idTransaksi = document.getElementById('id_transaksi').value;
+
+        if (!idTransaksi || !metode.value) {
+            event.preventDefault();
+            alert('Pilih transaksi dan metode pembayaran terlebih dahulu.');
+            return;
+        }
+
+        if (metode.value === 'Tunai' && Number(uangDiterima.value) <= 0) {
+            event.preventDefault();
+            alert('Masukkan jumlah uang yang diterima.');
+        }
+
+        if (metode.value === 'Transfer' && Number(jumlahBayar.value) <= 0) {
+            event.preventDefault();
+            alert('Masukkan jumlah transfer.');
+        }
+    });
+});
+</script>
+{% endblock %}

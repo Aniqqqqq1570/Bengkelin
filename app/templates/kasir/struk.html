@@ -1,0 +1,234 @@
+
+{% extends "base.html" %}
+
+{% block full_title %}Struk Transaksi — Bengkelin{% endblock %}
+{% block title %}Struk Transaksi{% endblock %}
+{% block body_class %}bk-body-pelanggan{% endblock %}
+
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+<style>
+    .struk-container {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+
+    .struk-kertas {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 10px;
+        padding: 35px;
+    }
+
+    .struk-header {
+        text-align: center;
+        padding-bottom: 20px;
+        border-bottom: 1px dashed #999;
+    }
+
+    .struk-header h2 {
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .struk-info {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 0;
+        border-bottom: 1px dashed #999;
+    }
+
+    .struk-info p {
+        margin-bottom: 6px;
+    }
+
+    .struk-table th,
+    .struk-table td {
+        padding: 10px 6px;
+    }
+
+    .struk-total {
+        border-top: 1px dashed #999;
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+
+    .struk-total .total-akhir {
+        font-size: 20px;
+        font-weight: 700;
+    }
+
+    .struk-footer {
+        text-align: center;
+        border-top: 1px dashed #999;
+        margin-top: 25px;
+        padding-top: 18px;
+    }
+
+    @media print {
+        body {
+            background: white !important;
+        }
+
+        .no-print,
+        nav,
+        footer {
+            display: none !important;
+        }
+
+        .struk-container {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .struk-kertas {
+            border: none;
+            padding: 0;
+        }
+
+        @page {
+            size: A4;
+            margin: 15mm;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block app_shell %}
+
+<main class="bk-pelanggan-main">
+    <div class="container py-4">
+
+        {% include 'components/flash.html' %}
+
+        <div class="struk-container">
+
+            <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+                <a href="{{ url_for('kasir.transaksi') }}"
+                   class="btn btn-outline-secondary btn-sm">
+                    Kembali
+                </a>
+
+                <button onclick="window.print()"
+                        class="btn btn-primary btn-sm">
+                    Cetak Struk
+                </button>
+            </div>
+
+            <section class="struk-kertas">
+
+                <div class="struk-header">
+                    <h2>BENGKELIN</h2>
+                    <p class="text-secondary mb-0">
+                        Bukti Transaksi Servis Kendaraan
+                    </p>
+                </div>
+
+                <div class="struk-info">
+                    <div>
+                        <p><strong>Kode Transaksi:</strong></p>
+                        <p>{{ transaksi.kode_transaksi }}</p>
+
+                        <p><strong>Tanggal:</strong></p>
+                        <p>
+                            {{ transaksi.tanggal_transaksi.strftime('%d-%m-%Y %H:%M') if transaksi.tanggal_transaksi else '-' }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <p><strong>Pelanggan:</strong></p>
+                        <p>
+                            {{ transaksi.servis.pelanggan.nama_pelanggan if transaksi.servis and transaksi.servis.pelanggan else '-' }}
+                        </p>
+
+                        <p><strong>Nomor Polisi:</strong></p>
+                        <p>
+                            {{ transaksi.servis.kendaraan.nomor_polisi if transaksi.servis and transaksi.servis.kendaraan else '-' }}
+                        </p>
+                    </div>
+                </div>
+
+                <h5 class="mt-4 mb-3">Rincian Transaksi</h5>
+
+                <div class="table-responsive">
+                    <table class="table struk-table">
+                        <thead>
+                            <tr>
+                                <th>Nama Item</th>
+                                <th>Jenis</th>
+                                <th class="text-center">Jumlah</th>
+                                <th class="text-end">Subtotal</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in detail_transaksi %}
+                            <tr>
+                                <td>{{ item.nama_item }}</td>
+                                <td>{{ item.jenis_item }}</td>
+                                <td class="text-center">{{ item.jumlah }}</td>
+                                <td class="text-end">
+                                    Rp {{ "{:,.0f}".format(item.subtotal or 0).replace(",", ".") }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">
+                                    Tidak ada rincian transaksi.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="struk-total">
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Tagihan</span>
+                        <strong>
+                            Rp {{ "{:,.0f}".format(transaksi.total_tagihan or 0).replace(",", ".") }}
+                        </strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Total Pembayaran</span>
+                        <strong>
+                            Rp {{ "{:,.0f}".format(total_dibayar or 0).replace(",", ".") }}
+                        </strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Sisa Tagihan</span>
+                        <strong>
+                            Rp {{ "{:,.0f}".format(sisa_tagihan or 0).replace(",", ".") }}
+                        </strong>
+                    </div>
+
+                    <div class="d-flex justify-content-between total-akhir mt-3">
+                        <span>Status</span>
+                        <span>{{ transaksi.status_pembayaran }}</span>
+                    </div>
+
+                </div>
+
+                <div class="struk-footer">
+                    <p class="fw-semibold mb-1">
+                        Terima kasih telah menggunakan layanan Bengkelin.
+                    </p>
+
+                    <small class="text-secondary">
+                        Simpan struk ini sebagai bukti transaksi.
+                    </small>
+                </div>
+
+            </section>
+        </div>
+
+    </div>
+</main>
+
+{% endblock %}

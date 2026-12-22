@@ -1,1 +1,175 @@
 ﻿
+{% extends 'base.html' %}
+
+{% block full_title %}Daftar Akun — Bengkelin{% endblock %}
+{% block body_class %}bk-body-auth{% endblock %}
+{% block page_css %}{% endblock %}
+{% block page_js %}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+<style>
+.bk-register-link {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 14px;
+}
+
+.bk-register-link a {
+    color: #2563eb;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.bk-register-link a:hover {
+    text-decoration: underline;
+}
+
+.bk-register-textarea {
+    width: 100%;
+    min-height: 85px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-family: Arial, sans-serif;
+    resize: vertical;
+}
+
+.bk-register-password {
+    width: 100%;
+}
+</style>
+{% endblock %}
+
+{% block app_shell %}
+<div class="bk-login-page">
+
+    <div class="bk-login-card">
+
+        <div class="bk-login-header">
+            <h1>Bengkelin</h1>
+            <p>Sistem Informasi Manajemen Bengkel</p>
+        </div>
+
+        <div class="bk-login-heading">
+            <h2>Buat Akun Pelanggan</h2>
+            <p>Silakan isi data diri untuk mendaftar.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="bk-login-alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('auth.register') }}">
+
+            <div class="bk-login-group">
+                <label for="nama">Nama Lengkap</label>
+                <input
+                    type="text"
+                    id="nama"
+                    name="nama"
+                    class="bk-login-input"
+                    placeholder="Masukkan nama lengkap"
+                    maxlength="100"
+                    autocomplete="name"
+                    required
+                >
+            </div>
+
+            <div class="bk-login-group">
+                <label for="email">Alamat Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="bk-login-input"
+                    placeholder="nama@email.com"
+                    maxlength="120"
+                    autocomplete="email"
+                    required
+                >
+            </div>
+
+            <div class="bk-login-group">
+                <label for="no_hp">Nomor HP</label>
+                <input
+                    type="tel"
+                    id="no_hp"
+                    name="no_hp"
+                    class="bk-login-input"
+                    placeholder="Contoh: 081234567890"
+                    maxlength="20"
+                    autocomplete="tel"
+                    required
+                >
+            </div>
+
+            <div class="bk-login-group">
+                <label for="alamat">Alamat</label>
+                <textarea
+                    id="alamat"
+                    name="alamat"
+                    class="bk-register-textarea"
+                    placeholder="Masukkan alamat lengkap"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="bk-login-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="bk-login-input bk-register-password"
+                    placeholder="Minimal 8 karakter"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <div class="bk-login-group">
+                <label for="konfirmasi_password">Konfirmasi Password</label>
+                <input
+                    type="password"
+                    id="konfirmasi_password"
+                    name="konfirmasi_password"
+                    class="bk-login-input bk-register-password"
+                    placeholder="Ulangi password"
+                    minlength="8"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="bk-login-button">
+                Daftar Sekarang
+            </button>
+
+        </form>
+
+        <div class="bk-register-link">
+            <p>Sudah punya akun?
+                <a href="{{ url_for('auth.login') }}">Login di sini</a>
+            </p>
+        </div>
+
+        <div class="bk-login-footer">
+            <a href="{{ url_for('auth.index') }}">
+                Kembali ke halaman utama
+            </a>
+
+            <p>© 2026 Bengkelin</p>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

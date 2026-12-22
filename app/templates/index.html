@@ -54,10 +54,10 @@
               {% endif %}
             {% else %}
               <a href="{{ url_for('auth.login') }}" class="btn btn-bk-primary btn-lg">
-                <span>Masuk untuk Booking Servis</span>
-              </a>
-              <a href="{{ url_for('auth.login') }}" class="btn btn-bk-outline btn-lg">
                 <span>Masuk Sistem</span>
+              </a>
+              <a href="{{ url_for('auth.register') }}" class="btn btn-bk-outline btn-lg">
+                <span>Daftar sebagai Pelanggan</span>
               </a>
             {% endif %}
           </div>
@@ -281,7 +281,7 @@
           <div class="col-lg-8">
             <h4 class="fs-5 fw-semibold mb-1">Mulai Gunakan Bengkelin</h4>
             <p class="text-muted small mb-0">
-              Silakan masuk menggunakan akun staf atau akun pelanggan untuk melakukan booking servis.
+              Silakan masuk menggunakan akun staf atau daftar sebagai pelanggan untuk melakukan booking servis.
             </p>
           </div>
           <div class="col-lg-4 text-lg-end">
@@ -290,7 +290,7 @@
             {% else %}
               <div class="d-flex flex-wrap justify-content-lg-end gap-2">
                 <a href="{{ url_for('auth.login') }}" class="btn btn-bk-outline px-3">Masuk</a>
-                <a href="{{ url_for('auth.login') }}" class="btn btn-bk-primary px-3">Masuk sebagai Pelanggan</a>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-bk-primary px-3">Daftar Pelanggan</a>
               </div>
             {% endif %}
           </div>
